@@ -1,0 +1,338 @@
+// Marks video tiles of allowed channels and blocks watch pages of every other channel.
+(() => {
+  const FROM_PAGE = 'ytctrl-page';
+  const FROM_CONTENT = 'ytctrl-content';
+  const OVERLAY_ID = 'ytctrl-overlay';
+  const TILES = [
+    'ytd-video-renderer',
+    'ytd-compact-video-renderer',
+    'ytd-grid-video-renderer',
+    'ytd-rich-item-renderer',
+    'ytd-playlist-renderer',
+    'ytd-radio-renderer',
+    'ytd-compact-radio-renderer',
+    'ytd-compact-playlist-renderer',
+    'ytd-channel-renderer',
+    'ytd-playlist-video-renderer',
+    'yt-lockup-view-model',
+    // Mobile site.
+    'ytm-video-with-context-renderer',
+    'ytm-compact-video-renderer',
+    'ytm-compact-playlist-renderer',
+    'ytm-compact-radio-renderer',
+    'ytm-compact-channel-renderer',
+    'ytm-rich-item-renderer',
+    'ytm-playlist-video-renderer',
+  ].join(',');
+  const CHANNEL_LINK = 'a[href^="/@"], a[href^="/channel/UC"]';
+  const platform = YTCTRL_PLATFORM;
+  // The owner of a watch page can take a moment to show up. After this long it counts as unknown.
+  const OWNER_WAIT_MS = 3000;
+
+  const state = {
+    enabled: false,
+    ids: new Set(),
+    handles: new Set(),
+    names: new Set(),
+    // True when a personal entry has a handle but no channel ID.
+    handleOnly: false,
+    videos: new Map(), // video ID -> { id, handle }
+  };
+  let scanTimer = 0;
+  let pauseTimer = 0;
+  let ownerTimer = 0;
+  let navigatedAt = Date.now();
+  let lastUrl = location.href;
+
+  const t = platform.t;
+
+  // Handles are compared without "@", decoded and in lower case.
+  function normHandle(handle) {
+    let text = String(handle || '').replace(/^\/?@/, '');
+    try {
+      text = decodeURIComponent(text);
+    } catch (e) {
+      // Keep the raw text when it is not valid percent-encoding.
+    }
+    return text.toLowerCase();
+  }
+
+  const normName = (name) => String(name || '').trim().toLowerCase();
+
+  function parseChannelPath(path) {
+    let match = /^\/@([^/?#]+)/.exec(path);
+    if (match) return { id: '', handle: normHandle(match[1]) };
+    match = /^\/channel\/(UC[\w-]{22})/.exec(path);
+    if (match) return { id: match[1], handle: '' };
+    return null;
+  }
+
+  function isAllowed(channel) {
+    return Boolean(channel)
+      && ((channel.id && state.ids.has(channel.id))
+        || (channel.handle && state.handles.has(normHandle(channel.handle))));
+  }
+
+  function rebuildAllowlist(lists, settings) {
+    state.ids = new Set();
+    state.handles = new Set();
+    state.names = new Set();
+    const add = (channel) => {
+      if (channel.id) state.ids.add(channel.id);
+      if (channel.handle) state.handles.add(normHandle(channel.handle));
+      if (channel.name) state.names.add(normName(channel.name));
+    };
+    for (const topic of (lists && lists.topics) || []) {
+      if (settings.topics[topic.id] === false) continue;
+      topic.channels.forEach(add);
+    }
+    settings.personal.forEach(add);
+    state.handleOnly = settings.personal.some((channel) => channel.handle && !channel.id);
+  }
+
+  function readSettings(raw) {
+    const settings = raw || {};
+    return {
+      enabled: settings.enabled !== false,
+      topics: settings.topics || {},
+      personal: Array.isArray(settings.personal) ? settings.personal : [],
+    };
+  }
+
+  async function load() {
+    const stored = await platform.getState();
+    const settings = readSettings(stored.settings);
+    state.enabled = settings.enabled;
+    rebuildAllowlist(stored.lists, settings);
+    apply();
+  }
+
+  function apply() {
+    const root = document.documentElement;
+    if (state.enabled) {
+      root.dataset.ytctrlMode = 'on';
+      root.style.setProperty('--ytctrl-home-message', JSON.stringify(t('homeHidden')));
+    } else {
+      delete root.dataset.ytctrlMode;
+      root.style.removeProperty('--ytctrl-home-message');
+    }
+    scan();
+  }
+
+  // ---- Tiles ----
+
+  function videoIdOf(tile) {
+    const link = tile.querySelector('a[href*="/watch?"]');
+    if (!link) return '';
+    try {
+      return new URL(link.href, location.origin).searchParams.get('v') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function nameOf(tile) {
+    const el = tile.querySelector('ytd-channel-name #text, ytd-channel-name, yt-content-metadata-view-model');
+    const text = el ? (el.innerText || el.textContent || '') : '';
+    return normName(text.split('\n')[0]);
+  }
+
+  function tileAllowed(tile, pageChannel) {
+    const link = tile.querySelector(CHANNEL_LINK);
+    const linked = link ? parseChannelPath(link.getAttribute('href')) : null;
+    const known = state.videos.get(videoIdOf(tile));
+    if (linked || known) return isAllowed(linked) || isAllowed(known);
+    // Tiles on a channel page do not repeat the channel.
+    if (pageChannel) return isAllowed(pageChannel);
+    // Last resort when nothing else identifies the channel.
+    const name = nameOf(tile);
+    return name !== '' && state.names.has(name);
+  }
+
+  function scanTiles() {
+    const pageChannel = parseChannelPath(location.pathname);
+    for (const tile of document.querySelectorAll(TILES)) {
+      const nested = tile.parentElement && tile.parentElement.closest(TILES);
+      const mark = nested ? 'skip' : tileAllowed(tile, pageChannel) ? 'ok' : 'hide';
+      if (tile.dataset.ytctrl !== mark) tile.dataset.ytctrl = mark;
+    }
+  }
+
+  // ---- Watch page ----
+
+  // The element that shows the channel of the video being watched.
+  function ownerBox(videoId) {
+    const flexy = document.querySelector('ytd-watch-flexy');
+    if (flexy) {
+      // The box keeps the previous video's channel for a moment after navigation.
+      if (flexy.getAttribute('video-id') !== videoId) return null;
+      return flexy.querySelector('ytd-watch-metadata ytd-video-owner-renderer');
+    }
+    return document.querySelector('ytm-slim-video-metadata-section-renderer');
+  }
+
+  function currentOwner(videoId) {
+    const owner = { id: '', handle: '', name: '' };
+    const known = state.videos.get(videoId);
+    if (known) Object.assign(owner, known);
+    const box = ownerBox(videoId);
+    const link = box && box.querySelector(CHANNEL_LINK);
+    const linked = link ? parseChannelPath(link.getAttribute('href')) : null;
+    if (linked && (!owner.id || !linked.id || linked.id === owner.id)) {
+      owner.id = owner.id || linked.id;
+      owner.handle = owner.handle || linked.handle;
+      const name = box.querySelector('ytd-channel-name #text, ytd-channel-name, .slim-owner-channel-name');
+      owner.name = name ? (name.innerText || name.textContent || '').split('\n')[0].trim() : '';
+    }
+    return owner.id || owner.handle ? owner : null;
+  }
+
+  function checkPage() {
+    clearTimeout(ownerTimer);
+    if (!state.enabled) return hideOverlay();
+    if (location.pathname.startsWith('/shorts')) return showOverlay('shorts', null);
+    if (location.pathname !== '/watch') return hideOverlay();
+    const videoId = new URLSearchParams(location.search).get('v') || '';
+    const owner = currentOwner(videoId);
+    if (isAllowed(owner)) return hideOverlay();
+    // A handle-only personal entry can match only after the owner box has loaded.
+    const complete = owner && owner.id && (owner.handle || !state.handleOnly);
+    const waited = Date.now() - navigatedAt;
+    if (!complete && waited < OWNER_WAIT_MS) {
+      ownerTimer = setTimeout(checkPage, OWNER_WAIT_MS - waited + 50);
+      return undefined;
+    }
+    return showOverlay(owner ? 'channel' : 'unknown', owner);
+  }
+
+  function pauseVideos() {
+    for (const video of document.querySelectorAll('video')) {
+      if (!video.paused) video.pause();
+    }
+  }
+
+  function hideOverlay() {
+    clearInterval(pauseTimer);
+    pauseTimer = 0;
+    const overlay = document.getElementById(OVERLAY_ID);
+    if (overlay) overlay.remove();
+  }
+
+  function button(label, onClick, primary) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.textContent = label;
+    if (primary) el.className = 'ytctrl-primary';
+    el.addEventListener('click', onClick);
+    return el;
+  }
+
+  function showOverlay(kind, owner) {
+    const key = `${kind}:${owner ? `${owner.id}|${owner.handle}|${owner.name}` : ''}`;
+    let overlay = document.getElementById(OVERLAY_ID);
+    if (overlay && overlay.dataset.key === key) return;
+    if (overlay) overlay.remove();
+    if (!document.body) return;
+
+    overlay = document.createElement('div');
+    overlay.id = OVERLAY_ID;
+    overlay.dataset.key = key;
+    const card = document.createElement('div');
+    card.className = 'ytctrl-card';
+    const title = document.createElement('h1');
+    const text = document.createElement('p');
+    const actions = document.createElement('div');
+    actions.className = 'ytctrl-actions';
+
+    if (kind === 'shorts') {
+      title.textContent = t('shortsTitle');
+      text.textContent = t('shortsText');
+    } else if (kind === 'unknown') {
+      title.textContent = t('unknownTitle');
+      text.textContent = t('unknownText');
+    } else {
+      const label = owner.name || (owner.handle ? `@${owner.handle}` : owner.id);
+      title.textContent = t('blockedTitle');
+      text.textContent = t('blockedText', label);
+    }
+
+    actions.append(button(t('goBack'), () => {
+      if (history.length > 1) history.back();
+      else location.href = '/';
+    }, true));
+    if (kind === 'channel') {
+      actions.append(button(t('allowForMe'), () => allowPersonally(owner)));
+      const suggest = document.createElement('a');
+      suggest.href = YTCTRL_CONFIG.contributeUrl;
+      suggest.target = '_blank';
+      suggest.rel = 'noopener noreferrer';
+      suggest.textContent = t('suggestChannel');
+      actions.append(suggest);
+    }
+
+    card.append(title, text, actions);
+    overlay.append(card);
+    document.body.append(overlay);
+    pauseVideos();
+    if (!pauseTimer) pauseTimer = setInterval(pauseVideos, 300);
+  }
+
+  async function allowPersonally(owner) {
+    const stored = await platform.getState();
+    const settings = readSettings(stored.settings);
+    const exists = settings.personal.some((c) => (owner.id && c.id === owner.id)
+      || (owner.handle && normHandle(c.handle) === owner.handle));
+    if (!exists) {
+      settings.personal.push({
+        id: owner.id,
+        handle: owner.handle ? `@${owner.handle}` : '',
+        name: owner.name || '',
+      });
+    }
+    // The change listener below picks this up and removes the overlay.
+    await platform.setSettings(settings);
+  }
+
+  // ---- Wiring ----
+
+  function scan() {
+    scanTimer = 0;
+    if (location.href !== lastUrl) {
+      lastUrl = location.href;
+      navigatedAt = Date.now();
+    }
+    const page = location.pathname === '/' ? 'home' : 'other';
+    if (document.documentElement.dataset.ytctrlPage !== page) {
+      document.documentElement.dataset.ytctrlPage = page;
+    }
+    if (state.enabled) scanTiles();
+    checkPage();
+  }
+
+  function scheduleScan() {
+    if (!scanTimer) scanTimer = setTimeout(scan, 150);
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window || !event.data || event.data.source !== FROM_PAGE) return;
+    for (const [videoId, channel] of event.data.videos || []) {
+      if (typeof videoId !== 'string' || !channel) continue;
+      state.videos.set(videoId, { id: String(channel.id || ''), handle: normHandle(channel.handle) });
+    }
+    scheduleScan();
+  });
+  window.postMessage({ source: FROM_CONTENT, type: 'replay' }, location.origin);
+
+  platform.onChange(load);
+
+  // YouTube reuses tile elements for other videos, so every change leads to a fresh scan.
+  new MutationObserver(scheduleScan).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['href', 'video-id'],
+  });
+  document.addEventListener('yt-navigate-finish', scheduleScan);
+
+  load();
+})();

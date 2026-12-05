@@ -1,0 +1,46 @@
+{
+  "channels": [
+    {
+      "handle": "@ArjanCodes",
+      "id": "UCVhQ2NnY5Rskt6UjCUkJ_DA",
+      "name": "ArjanCodes",
+      "note": "Software design in Python"
+    },
+    {
+      "handle": "@ByteByteGo",
+      "id": "UCZgt6AzoyjslHTC9dz0UoTw",
+      "name": "ByteByteGo",
+      "note": "System design explained"
+    },
+    {
+      "handle": "@Computerphile",
+      "id": "UC9-y-6csu5WGm29I7JiwpnA",
+      "name": "Computerphile",
+      "note": "Computer science explained by researchers"
+    },
+    {
+      "handle": "@cs50",
+      "id": "UCcabW7890RKJzL968QWEykA",
+      "name": "CS50",
+      "note": "Harvard CS50 lectures"
+    },
+    {
+      "handle": "@freecodecamp",
+      "id": "UC8butISFwT-Wl7EV0hUK0BQ",
+      "name": "freeCodeCamp.org",
+      "note": "Full-length programming courses"
+    },
+    {
+      "handle": "@hnasr",
+      "id": "UC_ML5xP23TOWKUcc-oAE_Eg",
+      "name": "Hussein Nasser",
+      "note": "Backend and database engineering"
+    },
+    {
+      "handle": "@mitocw",
+      "id": "UCEBb1b_L6zDS3xTUrIALZOw",
+      "name": "MIT OpenCourseWare",
+      "note": "MIT course lectures"
+    }
+  ]
+}

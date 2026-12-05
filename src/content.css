@@ -1,0 +1,133 @@
+/* Every rule is active only while study mode is on. */
+
+/* Video tiles stay hidden until the content script marks them as allowed. */
+html[data-ytctrl-mode="on"] :is(
+  ytd-video-renderer,
+  ytd-compact-video-renderer,
+  ytd-grid-video-renderer,
+  ytd-rich-item-renderer,
+  ytd-playlist-renderer,
+  ytd-radio-renderer,
+  ytd-compact-radio-renderer,
+  ytd-compact-playlist-renderer,
+  ytd-channel-renderer,
+  ytd-playlist-video-renderer,
+  yt-lockup-view-model,
+  ytm-video-with-context-renderer,
+  ytm-compact-video-renderer,
+  ytm-compact-playlist-renderer,
+  ytm-compact-radio-renderer,
+  ytm-compact-channel-renderer,
+  ytm-rich-item-renderer,
+  ytm-playlist-video-renderer
+):not([data-ytctrl="ok"]):not([data-ytctrl="skip"]) {
+  display: none !important;
+}
+
+/* The home feed is hidden as a whole. */
+html[data-ytctrl-mode="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html[data-ytctrl-mode="on"][data-ytctrl-page="home"] ytm-browse > * {
+  display: none !important;
+}
+
+html[data-ytctrl-mode="on"] ytd-browse[page-subtype="home"]::before,
+html[data-ytctrl-mode="on"][data-ytctrl-page="home"] ytm-browse::before {
+  content: var(--ytctrl-home-message, "");
+  display: block;
+  padding: 96px 24px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--yt-spec-text-secondary, #606060);
+}
+
+/* Shorts. */
+html[data-ytctrl-mode="on"] :is(
+  ytd-reel-shelf-renderer,
+  ytd-rich-shelf-renderer[is-shorts],
+  ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+  grid-shelf-view-model,
+  ytm-shorts-lockup-view-model,
+  ytm-shorts-lockup-view-model-v2,
+  ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+  ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+  ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+  ytm-reel-shelf-renderer,
+  ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+  ytm-pivot-bar-item-renderer:has(.pivot-shorts)
+) {
+  display: none !important;
+}
+
+/* Hiding most recommendations would make the sidebar load more forever. */
+html[data-ytctrl-mode="on"] ytd-watch-next-secondary-results-renderer ytd-continuation-item-renderer,
+html[data-ytctrl-mode="on"] ytm-single-column-watch-next-results-renderer ytm-continuation-item-renderer {
+  display: none !important;
+}
+
+/* Suggestions drawn inside the player. */
+html[data-ytctrl-mode="on"] :is(
+  .ytp-endscreen-content,
+  .ytp-ce-element,
+  .ytp-fullscreen-grid,
+  .ytp-videowall-still,
+  .ytp-autonav-endscreen-countdown-overlay
+) {
+  display: none !important;
+}
+
+#ytctrl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 15, 15, 0.97);
+  font-family: Roboto, Arial, sans-serif;
+}
+
+#ytctrl-overlay .ytctrl-card {
+  max-width: 480px;
+  text-align: center;
+  color: #f1f1f1;
+}
+
+#ytctrl-overlay h1 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+#ytctrl-overlay p {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #aaa;
+}
+
+#ytctrl-overlay .ytctrl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+#ytctrl-overlay button,
+#ytctrl-overlay a {
+  padding: 10px 16px;
+  border: 1px solid #3f3f3f;
+  border-radius: 18px;
+  background: transparent;
+  color: #f1f1f1;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#ytctrl-overlay button.ytctrl-primary {
+  border-color: #f1f1f1;
+  background: #f1f1f1;
+  color: #0f0f0f;
+}

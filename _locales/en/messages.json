@@ -1,0 +1,22 @@
+{
+  "extName": { "message": "ytctrl" },
+  "extDescription": { "message": "Study mode for YouTube. Only channels on a community-maintained learning allowlist stay visible." },
+  "studyMode": { "message": "Study mode" },
+  "topics": { "message": "Topics" },
+  "personal": { "message": "Allowed only for me" },
+  "personalEmpty": { "message": "No channels yet. You can add one from a blocked video." },
+  "remove": { "message": "Remove" },
+  "syncNow": { "message": "Update lists" },
+  "syncFailed": { "message": "Could not update the lists." },
+  "listsUpdated": { "message": "Lists updated $DATE$", "placeholders": { "date": { "content": "$1" } } },
+  "suggestChannel": { "message": "Suggest for the list" },
+  "homeHidden": { "message": "Study mode is on. Search for what you want to learn." },
+  "blockedTitle": { "message": "This channel is not on the list" },
+  "blockedText": { "message": "$CHANNEL$ is not on the study allowlist, so this video is hidden while study mode is on.", "placeholders": { "channel": { "content": "$1" } } },
+  "unknownTitle": { "message": "Could not check this channel" },
+  "unknownText": { "message": "The channel of this video could not be identified, so the video is hidden while study mode is on." },
+  "shortsTitle": { "message": "Shorts are hidden" },
+  "shortsText": { "message": "Shorts are not available while study mode is on." },
+  "goBack": { "message": "Go back" },
+  "allowForMe": { "message": "Allow for me" }
+}
