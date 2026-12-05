@@ -21,7 +21,10 @@
     "service_worker": "src/background.js"
   },
   "permissions": ["storage", "alarms"],
-  "host_permissions": ["https://raw.githubusercontent.com/riverandeye/ytctrl/*"],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/riverandeye/ytctrl/*",
+    "https://www.youtube.com/*"
+  ],
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],

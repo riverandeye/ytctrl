@@ -39,7 +39,7 @@ const header = `// ==UserScript==
 // ==/UserScript==
 `;
 
-const css = `${read('src/content.css')}\n${read('src/panel.css')}`;
+const css = `${read('src/content.css')}\n${read('src/settings-ui.css')}\n${read('src/panel.css')}`;
 const parts = [
   `const YTCTRL_BUNDLED = ${JSON.stringify(bundled)};`,
   `const YTCTRL_CSS = ${JSON.stringify(css)};`,
@@ -53,6 +53,8 @@ const parts = [
 }`,
   read('src/inject.js'),
   read('src/content.js'),
+  read('src/resolve.js'),
+  read('src/settings-ui.js'),
   read('src/panel.js'),
 ];
 

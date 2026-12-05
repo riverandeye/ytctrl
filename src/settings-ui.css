@@ -1,0 +1,147 @@
+/* Settings view, shared by the extension popup and the userscript panel. */
+.ytctrl-ui {
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+.ytctrl-ui .ytctrl-ui-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.ytctrl-ui .ytctrl-ui-header label {
+  font-size: 13px;
+}
+
+.ytctrl-ui h2 {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+}
+
+.ytctrl-ui ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ytctrl-ui li.ytctrl-ui-topic,
+.ytctrl-ui li.ytctrl-ui-channel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.ytctrl-ui label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.ytctrl-ui .ytctrl-ui-header label {
+  flex: none;
+}
+
+.ytctrl-ui input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+
+.ytctrl-ui .ytctrl-ui-count,
+.ytctrl-ui .ytctrl-ui-hint {
+  opacity: 0.65;
+}
+
+.ytctrl-ui .ytctrl-ui-hint {
+  margin: 0;
+  font-size: 12px;
+}
+
+.ytctrl-ui .ytctrl-ui-notice {
+  margin-top: 6px;
+}
+
+.ytctrl-ui .ytctrl-ui-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ytctrl-ui .ytctrl-ui-body {
+  margin: 2px 0 8px 21px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(128, 128, 128, 0.35);
+}
+
+.ytctrl-ui .ytctrl-ui-form {
+  display: flex;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.ytctrl-ui input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 8px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+
+.ytctrl-ui button {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ytctrl-ui button.ytctrl-ui-expand {
+  border: 0;
+  padding: 0 4px;
+}
+
+.ytctrl-ui button.ytctrl-ui-danger {
+  margin: 4px 0;
+  color: #e5484d;
+}
+
+.ytctrl-ui .ytctrl-ui-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.ytctrl-ui .ytctrl-ui-links {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.ytctrl-ui a {
+  color: inherit;
+}

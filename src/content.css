@@ -231,6 +231,7 @@ html[data-ytctrl-mode="on"] :is(
 }
 
 #ytctrl-overlay button,
+#ytctrl-overlay select,
 #ytctrl-overlay a {
   padding: 10px 16px;
   border: 1px solid #3f3f3f;
@@ -247,4 +248,8 @@ html[data-ytctrl-mode="on"] :is(
   border-color: #f1f1f1;
   background: #f1f1f1;
   color: #0f0f0f;
+}
+
+#ytctrl-overlay select {
+  background: #0f0f0f;
 }

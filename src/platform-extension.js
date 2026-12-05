@@ -14,6 +14,12 @@ const YTCTRL_PLATFORM = {
     await chrome.storage.local.set({ settings });
   },
 
+  // Asks the service worker to download the lists again.
+  async sync() {
+    const result = await chrome.runtime.sendMessage({ type: 'sync-now' });
+    return Boolean(result && result.ok);
+  },
+
   onChange(callback) {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'local' && (changes.settings || changes.lists)) callback();

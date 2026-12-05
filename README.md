@@ -12,6 +12,7 @@ While study mode is on, only channels on a learning allowlist stay visible. The 
 - Shorts are hidden completely.
 - You can allow a channel only for yourself from the block screen.
 - You can turn topics on and off in the popup.
+- You can create your own topics in the popup and add channels to them by handle or channel URL. Each of your topics gets its own row on the home page.
 
 ## Install on desktop Chrome
 
@@ -64,7 +65,7 @@ To add a channel, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - `src/background.js` keeps the lists in extension storage and refreshes them from GitHub.
 - `scripts/build-userscript.mjs` packs the same files into `dist/ytctrl.user.js`. Only the storage layer differs. The extension uses `src/platform-extension.js`, and the userscript uses `src/platform-userscript.js` and `src/panel.js`.
 
-The extension makes no network request other than downloading the lists from this repository. It collects no data.
+The extension downloads the lists from this repository. Every other request goes to YouTube itself, to read channel feeds for the home page and to look up a channel you add. It collects no data.
 
 ## Known limits
 

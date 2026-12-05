@@ -43,6 +43,8 @@
     handleOnly: false,
     // Home page rows: one per enabled topic, plus one for personal channels.
     rows: [],
+    // The user's own topics that are turned on, as { id, title }.
+    custom: [],
     videos: new Map(), // video ID -> { id, handle }
   };
   let scanTimer = 0;
@@ -102,23 +104,22 @@
       const title = topic.title || {};
       addRow(topic.id, title[platform.language] || title.en || topic.id, topic.channels);
     }
+    state.custom = [];
+    for (const topic of settings.custom) {
+      if (settings.topics[topic.id] === false) continue;
+      topic.channels.forEach(add);
+      state.custom.push({ id: topic.id, title: topic.title });
+      addRow(topic.id, topic.title, topic.channels);
+    }
     settings.personal.forEach(add);
     addRow('personal', t('personal'), settings.personal);
-    state.handleOnly = settings.personal.some((channel) => channel.handle && !channel.id);
-  }
-
-  function readSettings(raw) {
-    const settings = raw || {};
-    return {
-      enabled: settings.enabled !== false,
-      topics: settings.topics || {},
-      personal: Array.isArray(settings.personal) ? settings.personal : [],
-    };
+    state.handleOnly = [...settings.personal, ...settings.custom.flatMap((topic) => topic.channels)]
+      .some((channel) => channel.handle && !channel.id);
   }
 
   async function load() {
     const stored = await platform.getState();
-    const settings = readSettings(stored.settings);
+    const settings = ytctrlReadSettings(stored.settings);
     state.enabled = settings.enabled;
     rebuildAllowlist(stored.lists, settings);
     apply();
@@ -406,7 +407,8 @@
   }
 
   function showOverlay(kind, owner) {
-    const key = `${kind}:${owner ? `${owner.id}|${owner.handle}|${owner.name}` : ''}`;
+    const key = `${kind}:${owner ? `${owner.id}|${owner.handle}|${owner.name}` : ''}:${
+      state.custom.map((topic) => `${topic.id}=${topic.title}`).join('|')}`;
     let overlay = document.getElementById(OVERLAY_ID);
     if (overlay && overlay.dataset.key === key) return;
     if (overlay) overlay.remove();
@@ -439,7 +441,17 @@
       else location.href = '/';
     }, true));
     if (kind === 'channel') {
-      actions.append(button(t('allowForMe'), () => allowPersonally(owner)));
+      // With own topics the user picks where the channel goes.
+      const target = document.createElement('select');
+      target.title = t('allowIn');
+      for (const [value, label] of [['', t('personal')], ...state.custom.map((topic) => [topic.id, topic.title])]) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        target.append(option);
+      }
+      actions.append(button(t('allowForMe'), () => allowPersonally(owner, target.value)));
+      if (state.custom.length) actions.append(target);
       const suggest = document.createElement('a');
       suggest.href = YTCTRL_CONFIG.contributeUrl;
       suggest.target = '_blank';
@@ -455,13 +467,16 @@
     if (!pauseTimer) pauseTimer = setInterval(pauseVideos, 300);
   }
 
-  async function allowPersonally(owner) {
+  // Adds the channel to one of the user's own topics, or to the personal list when topicId is empty.
+  async function allowPersonally(owner, topicId) {
     const stored = await platform.getState();
-    const settings = readSettings(stored.settings);
-    const exists = settings.personal.some((c) => (owner.id && c.id === owner.id)
+    const settings = ytctrlReadSettings(stored.settings);
+    const topic = settings.custom.find((item) => item.id === topicId);
+    const target = topic ? topic.channels : settings.personal;
+    const exists = target.some((c) => (owner.id && c.id === owner.id)
       || (owner.handle && normHandle(c.handle) === owner.handle));
     if (!exists) {
-      settings.personal.push({
+      target.push({
         id: owner.id,
         handle: owner.handle ? `@${owner.handle}` : '',
         name: owner.name || '',
