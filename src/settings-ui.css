@@ -124,14 +124,28 @@
   color: #e5484d;
 }
 
-.ytctrl-ui .ytctrl-ui-footer {
+.ytctrl-ui h2:not(:first-of-type) {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.ytctrl-ui h3 {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ytctrl-ui h2 + .ytctrl-ui-hint {
+  margin-bottom: 6px;
+}
+
+.ytctrl-ui .ytctrl-ui-shared {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(128, 128, 128, 0.3);
+  padding: 3px 0;
 }
 
 .ytctrl-ui .ytctrl-ui-links {

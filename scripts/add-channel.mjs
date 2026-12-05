@@ -1,20 +1,33 @@
 #!/usr/bin/env node
-// Adds a channel to a topic list. It looks up the channel ID and name on youtube.com.
-// Usage: node scripts/add-channel.mjs <topic> <@handle or channel URL> ["note"]
-import { existsSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { ID_RE, LISTS_DIR, compareChannels, formatJson, readJson, sortKey } from './lib.mjs';
+// Adds a channel to the allowlist, and to topics when asked.
+// It looks up the channel ID and name on youtube.com.
+// Usage: node scripts/add-channel.mjs <@handle or channel URL> [--topic <id>]... [--note "text"]
+import { writeFileSync } from 'node:fs';
+import {
+  ALLOWLIST_FILE, ID_RE, TOPICS_FILE, compareChannels, compareHandles, formatJson, handleKey, readJson,
+} from './lib.mjs';
 
-const [topic, target, note] = process.argv.slice(2);
-if (!topic || !target) {
-  console.error('Usage: node scripts/add-channel.mjs <topic> <@handle or channel URL> ["note"]');
+const args = process.argv.slice(2);
+const topicIds = [];
+let note = '';
+let target = '';
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--topic') topicIds.push(args[++i]);
+  else if (args[i] === '--note') note = (args[++i] || '').trim();
+  else if (!target) target = args[i];
+}
+if (!target) {
+  console.error('Usage: node scripts/add-channel.mjs <@handle or channel URL> [--topic <id>]... [--note "text"]');
   process.exit(1);
 }
 
-const file = join(LISTS_DIR, `${topic}.json`);
-if (!existsSync(file)) {
-  console.error(`Unknown topic "${topic}". There is no lists/${topic}.json.`);
-  process.exit(1);
+const allowlist = readJson(ALLOWLIST_FILE);
+const topics = readJson(TOPICS_FILE);
+for (const id of topicIds) {
+  if (!topics.topics.some((topic) => topic.id === id)) {
+    console.error(`Unknown topic "${id}". Topics: ${topics.topics.map((topic) => topic.id).join(', ')}`);
+    process.exit(1);
+  }
 }
 
 function channelUrl(input) {
@@ -48,14 +61,26 @@ if (!id || !vanity || !title) {
 }
 
 const entry = { handle: `@${decodeURIComponent(vanity)}`, id, name: decodeEntities(title).trim() };
-if (note) entry.note = note.trim();
+if (note) entry.note = note;
 
-const data = readJson(file);
-if (data.channels.some((c) => c.id === entry.id || sortKey(c) === sortKey(entry))) {
-  console.error(`${entry.handle} is already in lists/${topic}.json`);
-  process.exit(1);
+const existing = allowlist.channels.find((c) => c.id === entry.id || handleKey(c.handle) === handleKey(entry.handle));
+if (existing) {
+  console.log(`${existing.handle} is already in lists/allowlist.json`);
+} else {
+  allowlist.channels.push(entry);
+  allowlist.channels.sort(compareChannels);
+  writeFileSync(ALLOWLIST_FILE, formatJson(allowlist));
+  console.log(`Added ${entry.handle} (${entry.name}, ${entry.id}) to lists/allowlist.json`);
 }
-data.channels.push(entry);
-data.channels.sort(compareChannels);
-writeFileSync(file, formatJson(data));
-console.log(`Added ${entry.handle} (${entry.name}, ${entry.id}) to lists/${topic}.json`);
+
+const handle = (existing || entry).handle;
+let topicsChanged = false;
+for (const topicId of topicIds) {
+  const topic = topics.topics.find((item) => item.id === topicId);
+  if (topic.channels.some((item) => handleKey(item) === handleKey(handle))) continue;
+  topic.channels.push(handle);
+  topic.channels.sort(compareHandles);
+  topicsChanged = true;
+  console.log(`Added ${handle} to topic "${topicId}"`);
+}
+if (topicsChanged) writeFileSync(TOPICS_FILE, formatJson(topics));

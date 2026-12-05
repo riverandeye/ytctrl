@@ -1,6 +1,10 @@
-// Downloads and checks the channel lists. Shared by the extension and the userscript.
+// Downloads and checks the shared lists. Used by the extension and the userscript.
+//
+// allowlist.json holds every allowed channel. It alone decides what is blocked.
+// topics.json groups allowed channels by handle. Topics only shape the home page.
 
-// Reads index.json and every topic file under baseUrl. Throws when anything looks wrong.
+// Reads both files under baseUrl. Throws when anything looks wrong.
+// Returns { channels: [{ handle, id, name }], topics: [{ id, title, channels: [channel ID] }] }.
 // eslint-disable-next-line no-unused-vars
 async function ytctrlReadLists(baseUrl) {
   const idPattern = /^UC[\w-]{22}$/;
@@ -11,17 +15,25 @@ async function ytctrlReadLists(baseUrl) {
     return response.json();
   };
 
-  const index = await fetchJson(`${baseUrl}index.json`);
-  if (index.version !== 1 || !Array.isArray(index.topics)) throw new Error('unsupported index.json');
-  const topics = [];
-  for (const topic of index.topics) {
-    if (typeof topic.id !== 'string' || !topicPattern.test(topic.id)) throw new Error('bad topic id');
-    const data = await fetchJson(`${baseUrl}${topic.id}.json`);
-    if (!Array.isArray(data.channels)) throw new Error(`bad list ${topic.id}`);
-    const channels = data.channels
-      .filter((c) => c && typeof c.handle === 'string' && typeof c.id === 'string' && idPattern.test(c.id))
-      .map((c) => ({ handle: c.handle, id: c.id, name: String(c.name || '') }));
-    topics.push({ id: topic.id, title: topic.title || { en: topic.id }, channels });
+  const allowlist = await fetchJson(`${baseUrl}allowlist.json`);
+  const topicsFile = await fetchJson(`${baseUrl}topics.json`);
+  if (!Array.isArray(allowlist.channels) || !Array.isArray(topicsFile.topics)) {
+    throw new Error('unsupported list format');
   }
-  return topics;
+
+  const channels = allowlist.channels
+    .filter((c) => c && typeof c.handle === 'string' && typeof c.id === 'string' && idPattern.test(c.id))
+    .map((c) => ({ handle: c.handle, id: c.id, name: String(c.name || '') }));
+  const idByHandle = new Map(channels.map((c) => [c.handle.toLowerCase(), c.id]));
+
+  const topics = [];
+  for (const topic of topicsFile.topics) {
+    if (!topic || typeof topic.id !== 'string' || !topicPattern.test(topic.id)) throw new Error('bad topic id');
+    // A topic can only point at channels that are on the allowlist.
+    const ids = (Array.isArray(topic.channels) ? topic.channels : [])
+      .map((handle) => idByHandle.get(String(handle).toLowerCase()))
+      .filter(Boolean);
+    topics.push({ id: topic.id, title: topic.title || { en: topic.id }, channels: ids });
+  }
+  return { channels, topics };
 }

@@ -57,6 +57,13 @@ html[dark] #ytctrl-home .ytctrl-card-meta {
   margin-bottom: 32px;
 }
 
+/* A row that has not loaded keeps its height, so rows further down stay out of view. */
+#ytctrl-home .ytctrl-row-waiting .ytctrl-strip {
+  min-height: 230px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
 #ytctrl-home h2 {
   margin: 0 0 12px;
   font-size: 20px;

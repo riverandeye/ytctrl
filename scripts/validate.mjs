@@ -1,18 +1,17 @@
 #!/usr/bin/env node
-// Checks every file under lists/. Run with: node scripts/validate.mjs
+// Checks lists/allowlist.json and lists/topics.json. Run with: node scripts/validate.mjs
+// With --fix the files are sorted and reformatted in place before checking.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
-  HANDLE_RE, ID_RE, LISTS_DIR, TOPIC_RE, compareChannels, formatJson, sortKey, topicFiles,
+  ALLOWLIST_FILE, HANDLE_RE, ID_RE, TOPICS_FILE, TOPIC_RE,
+  compareChannels, compareHandles, formatJson, handleKey,
 } from './lib.mjs';
 
-// With --fix the files are sorted and reformatted in place before checking.
 const fix = process.argv.includes('--fix');
 const errors = [];
 const fail = (file, message) => errors.push(`${file}: ${message}`);
 
-function parse(file) {
-  const path = join(LISTS_DIR, file);
+function parse(file, path, sort) {
   if (!existsSync(path)) {
     fail(file, 'file is missing');
     return null;
@@ -26,12 +25,14 @@ function parse(file) {
     return null;
   }
   if (fix) {
-    if (Array.isArray(data.channels) && data.channels.every((c) => typeof c?.handle === 'string')) {
-      data.channels.sort(compareChannels);
+    try {
+      sort(data);
+    } catch (e) {
+      // The checks below report what is wrong with the content.
     }
     writeFileSync(path, formatJson(data));
   } else if (text !== formatJson(data)) {
-    fail(file, 'formatting differs. Use 2-space indent and a trailing newline (node scripts/validate.mjs --fix)');
+    fail(file, 'formatting differs. Run: node scripts/validate.mjs --fix');
   }
   return data;
 }
@@ -46,40 +47,16 @@ function isText(value) {
   return typeof value === 'string' && value.trim() !== '' && value === value.trim();
 }
 
-function checkIndex(index) {
-  const file = 'index.json';
-  onlyKeys(file, 'root', index, ['version', 'topics']);
-  if (index.version !== 1) fail(file, '"version" must be 1');
-  if (!Array.isArray(index.topics) || index.topics.length === 0) {
-    fail(file, '"topics" must be a non-empty array');
-    return [];
-  }
-  const ids = [];
-  index.topics.forEach((topic, i) => {
-    const where = `topics[${i}]`;
-    if (topic === null || typeof topic !== 'object') return fail(file, `${where}: must be an object`);
-    onlyKeys(file, where, topic, ['id', 'title']);
-    if (typeof topic.id !== 'string' || !TOPIC_RE.test(topic.id)) {
-      return fail(file, `${where}: "id" must be lowercase words joined by "-"`);
-    }
-    if (ids.includes(topic.id)) fail(file, `${where}: duplicate topic "${topic.id}"`);
-    ids.push(topic.id);
-    if (topic.title === null || typeof topic.title !== 'object' || !isText(topic.title.en)) {
-      fail(file, `${where}: "title.en" is required`);
-    } else {
-      for (const [lang, text] of Object.entries(topic.title)) {
-        if (!isText(text)) fail(file, `${where}: "title.${lang}" must be non-empty text`);
-      }
-    }
-  });
-  return ids;
-}
-
-function checkTopic(file, data) {
-  onlyKeys(file, 'root', data, ['channels']);
-  if (!Array.isArray(data.channels)) return fail(file, '"channels" must be an array');
+// Returns the handle keys of every valid channel.
+function checkAllowlist(data) {
+  const file = 'allowlist.json';
   const handles = new Map();
   const ids = new Map();
+  onlyKeys(file, 'root', data, ['channels']);
+  if (!Array.isArray(data.channels) || data.channels.length === 0) {
+    fail(file, '"channels" must be a non-empty array');
+    return handles;
+  }
   data.channels.forEach((channel, i) => {
     const where = `channels[${i}]`;
     if (channel === null || typeof channel !== 'object') return fail(file, `${where}: must be an object`);
@@ -93,7 +70,7 @@ function checkTopic(file, data) {
     }
     if (!isText(channel.name)) fail(file, `${label}: "name" is required`);
     if ('note' in channel && !isText(channel.note)) fail(file, `${label}: "note" must be non-empty text`);
-    const key = sortKey(channel);
+    const key = handleKey(channel.handle);
     if (handles.has(key)) fail(file, `${label}: duplicate handle, also at channels[${handles.get(key)}]`);
     handles.set(key, i);
     if (ids.has(channel.id)) fail(file, `${label}: duplicate id, also at channels[${ids.get(channel.id)}]`);
@@ -103,25 +80,63 @@ function checkTopic(file, data) {
       fail(file, `${label}: channels must be sorted by handle, ignoring case`);
     }
   });
-  return data.channels.length;
+  return handles;
 }
 
-const index = parse('index.json');
-let total = 0;
-if (index) {
-  const ids = checkIndex(index);
-  for (const id of ids) {
-    const data = parse(`${id}.json`);
-    if (data) total += checkTopic(`${id}.json`, data) || 0;
+function checkTopics(data, allowed) {
+  const file = 'topics.json';
+  onlyKeys(file, 'root', data, ['topics']);
+  if (!Array.isArray(data.topics) || data.topics.length === 0) {
+    return fail(file, '"topics" must be a non-empty array');
   }
-  for (const file of topicFiles()) {
-    if (!ids.includes(file.replace(/\.json$/, ''))) fail(file, 'not listed in index.json');
-  }
+  const ids = [];
+  data.topics.forEach((topic, i) => {
+    const where = `topics[${i}]`;
+    if (topic === null || typeof topic !== 'object') return fail(file, `${where}: must be an object`);
+    onlyKeys(file, where, topic, ['id', 'title', 'channels']);
+    if (typeof topic.id !== 'string' || !TOPIC_RE.test(topic.id)) {
+      return fail(file, `${where}: "id" must be lowercase words joined by "-"`);
+    }
+    const label = `${where} (${topic.id})`;
+    if (ids.includes(topic.id)) fail(file, `${label}: duplicate topic id`);
+    ids.push(topic.id);
+    if (topic.title === null || typeof topic.title !== 'object' || !isText(topic.title.en)) {
+      fail(file, `${label}: "title.en" is required`);
+    } else {
+      for (const [lang, text] of Object.entries(topic.title)) {
+        if (!isText(text)) fail(file, `${label}: "title.${lang}" must be non-empty text`);
+      }
+    }
+    if (!Array.isArray(topic.channels) || topic.channels.length === 0) {
+      return fail(file, `${label}: "channels" must be a non-empty array of handles`);
+    }
+    const seen = new Set();
+    topic.channels.forEach((handle, j) => {
+      if (typeof handle !== 'string' || !HANDLE_RE.test(handle)) {
+        return fail(file, `${label}: channels[${j}] must look like "@name"`);
+      }
+      const key = handleKey(handle);
+      if (!allowed.has(key)) fail(file, `${label}: ${handle} is not in allowlist.json`);
+      if (seen.has(key)) fail(file, `${label}: ${handle} is listed twice`);
+      seen.add(key);
+      if (j > 0 && typeof topic.channels[j - 1] === 'string' && compareHandles(topic.channels[j - 1], handle) > 0) {
+        fail(file, `${label}: channels must be sorted by handle, ignoring case`);
+      }
+    });
+  });
+  return undefined;
 }
+
+const allowlist = parse('allowlist.json', ALLOWLIST_FILE, (data) => data.channels.sort(compareChannels));
+const topics = parse('topics.json', TOPICS_FILE, (data) => {
+  for (const topic of data.topics) topic.channels.sort(compareHandles);
+});
+const allowed = allowlist ? checkAllowlist(allowlist) : new Map();
+if (allowlist && topics) checkTopics(topics, allowed);
 
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));
   console.error(`\n${errors.length} problem(s) found.`);
   process.exit(1);
 }
-console.log(`✓ lists are valid (${index.topics.length} topics, ${total} channel entries)`);
+console.log(`✓ lists are valid (${allowlist.channels.length} allowed channels, ${topics.topics.length} topics)`);

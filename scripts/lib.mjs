@@ -1,9 +1,13 @@
 // Shared helpers for the list scripts.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const LISTS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'lists');
+// Every channel that study mode allows.
+export const ALLOWLIST_FILE = join(LISTS_DIR, 'allowlist.json');
+// Groups of allowed channels, used only for the rows on the home page.
+export const TOPICS_FILE = join(LISTS_DIR, 'topics.json');
 
 export const HANDLE_RE = /^@[^\s/@]+$/u;
 export const ID_RE = /^UC[\w-]{22}$/;
@@ -18,16 +22,17 @@ export function formatJson(value) {
   return JSON.stringify(value, null, 2) + '\n';
 }
 
-export function sortKey(channel) {
-  return channel.handle.slice(1).toLowerCase();
+// Handles are compared without "@" and ignoring case.
+export function handleKey(handle) {
+  return handle.slice(1).toLowerCase();
 }
 
-export function compareChannels(a, b) {
-  const ka = sortKey(a);
-  const kb = sortKey(b);
+export function compareHandles(a, b) {
+  const ka = handleKey(a);
+  const kb = handleKey(b);
   return ka < kb ? -1 : ka > kb ? 1 : 0;
 }
 
-export function topicFiles() {
-  return readdirSync(LISTS_DIR).filter((f) => f.endsWith('.json') && f !== 'index.json');
+export function compareChannels(a, b) {
+  return compareHandles(a.handle, b.handle);
 }

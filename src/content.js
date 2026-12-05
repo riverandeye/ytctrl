@@ -30,9 +30,11 @@
   const OWNER_WAIT_MS = 3000;
   const HOME_ID = 'ytctrl-home';
   const FEED_CACHE_KEY = 'ytctrl:feed';
-  const FEED_MAX_AGE_MS = 30 * 60 * 1000;
-  const FEED_PER_CHANNEL = 5;
+  const FEED_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+  const FEED_PER_CHANNEL = 3;
   const FEED_PER_ROW = 24;
+  // A topic can hold hundreds of channels. Each day a row reads only this many of them.
+  const ROW_CHANNELS = 12;
 
   const state = {
     enabled: false,
@@ -43,7 +45,7 @@
     handleOnly: false,
     // Home page rows: one per enabled topic, plus one for personal channels.
     rows: [],
-    // The user's own topics that are turned on, as { id, title }.
+    // The user's own topics, as { id, title }.
     custom: [],
     videos: new Map(), // video ID -> { id, handle }
   };
@@ -52,6 +54,9 @@
   let ownerTimer = 0;
   // Latest videos per channel ID, shown on the home page.
   const feed = { channels: new Map(), loading: false, cacheRead: false };
+  // Rows that have scrolled into view. Only these load their videos.
+  const seenRows = new Set();
+  let rowObserver = null;
   let navigatedAt = Date.now();
   let lastUrl = location.href;
 
@@ -84,6 +89,7 @@
         || (channel.handle && state.handles.has(normHandle(channel.handle))));
   }
 
+  // The allowlist decides what is blocked. Topics only decide the rows on the home page.
   function rebuildAllowlist(lists, settings) {
     state.ids = new Set();
     state.handles = new Set();
@@ -93,28 +99,31 @@
       if (channel.handle) state.handles.add(normHandle(channel.handle));
       if (channel.name) state.names.add(normName(channel.name));
     };
+    ((lists && lists.channels) || []).forEach(add);
+    settings.personal.forEach(add);
+    state.handleOnly = settings.personal.some((channel) => channel.handle && !channel.id);
+
     state.rows = [];
-    const addRow = (id, title, channels) => {
-      const channelIds = channels.map((channel) => channel.id).filter(Boolean);
-      if (channelIds.length) state.rows.push({ id, title, channelIds });
+    const addRow = (id, title, channelIds) => {
+      const allowed = channelIds.filter((channelId) => channelId && state.ids.has(channelId));
+      if (allowed.length) state.rows.push({ id, title, channelIds: allowed });
     };
     for (const topic of (lists && lists.topics) || []) {
       if (settings.topics[topic.id] === false) continue;
-      topic.channels.forEach(add);
       const title = topic.title || {};
-      addRow(topic.id, title[platform.language] || title.en || topic.id, topic.channels);
+      addRow(topic.id, title[platform.language] || title.en || topic.id, topic.channels || []);
     }
+    const grouped = new Set();
     state.custom = [];
     for (const topic of settings.custom) {
-      if (settings.topics[topic.id] === false) continue;
-      topic.channels.forEach(add);
       state.custom.push({ id: topic.id, title: topic.title });
-      addRow(topic.id, topic.title, topic.channels);
+      topic.channels.forEach((channel) => grouped.add(channel.id));
+      if (settings.topics[topic.id] === false) continue;
+      addRow(topic.id, topic.title, topic.channels.map((channel) => channel.id));
     }
-    settings.personal.forEach(add);
-    addRow('personal', t('personal'), settings.personal);
-    state.handleOnly = [...settings.personal, ...settings.custom.flatMap((topic) => topic.channels)]
-      .some((channel) => channel.handle && !channel.id);
+    // Personal channels that are in none of the user's topics get a row of their own.
+    addRow('personal', t('personal'), settings.personal.map((channel) => channel.id)
+      .filter((channelId) => !grouped.has(channelId)));
   }
 
   async function load() {
@@ -250,13 +259,27 @@
     scheduleScan();
   }
 
+  // Picks the channels a row reads today. The pick is stable for a day so the cache is reused.
+  function rowChannels(row) {
+    if (row.channelIds.length <= ROW_CHANNELS) return row.channelIds;
+    const seed = `${row.id}:${new Date().toDateString()}:`;
+    const rank = (channelId) => {
+      let hash = 0;
+      for (const char of seed + channelId) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+      return hash;
+    };
+    return [...row.channelIds].sort((x, y) => rank(x) - rank(y)).slice(0, ROW_CHANNELS);
+  }
+
+  // Returns null while some of the row's channels are not loaded yet.
   function rowVideos(row) {
     const videos = [];
-    for (const channelId of row.channelIds) {
+    for (const channelId of rowChannels(row)) {
       const entry = feed.channels.get(channelId);
-      if (entry) videos.push(...entry.videos);
+      if (!entry) return null;
+      videos.push(...entry.videos);
     }
-    return videos.sort((a, b) => b.published - a.published).slice(0, FEED_PER_ROW);
+    return videos.sort((x, y) => y.published - x.published).slice(0, FEED_PER_ROW);
   }
 
   function homeCard(video) {
@@ -289,16 +312,17 @@
     return el;
   }
 
-  // One horizontal row of videos for a topic.
-  function homeRow(row, videos) {
+  // One horizontal row of videos for a topic. Without videos it is a placeholder that waits to be seen.
+  function homeRow(row, videos, version) {
     const section = document.createElement('section');
     section.className = 'ytctrl-row';
     section.dataset.row = row.id;
+    section.dataset.version = version;
     const heading = document.createElement('h2');
     heading.textContent = row.title;
     const strip = document.createElement('div');
     strip.className = 'ytctrl-strip';
-    strip.append(...videos.map(homeCard));
+    strip.append(...(videos || []).map(homeCard));
     const wrap = document.createElement('div');
     wrap.className = 'ytctrl-strip-wrap';
     wrap.append(scrollButton(strip, -1), strip, scrollButton(strip, 1));
@@ -306,35 +330,74 @@
     return section;
   }
 
+  function watchRow(section) {
+    if (!rowObserver) {
+      rowObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          seenRows.add(entry.target.dataset.row);
+          rowObserver.unobserve(entry.target);
+          scheduleScan();
+        }
+      }, { rootMargin: '300px' });
+    }
+    rowObserver.observe(section);
+  }
+
   function renderHome() {
-    const old = document.getElementById(HOME_ID);
+    let home = document.getElementById(HOME_ID);
     const host = state.enabled && location.pathname === '/'
       ? document.querySelector('ytd-browse[page-subtype="home"], ytm-browse') : null;
     if (!host) {
-      if (old) old.remove();
+      if (home) home.remove();
       return;
     }
-    loadFeed(state.rows.flatMap((row) => row.channelIds));
-    const rows = state.rows.map((row) => ({ row, videos: rowVideos(row) }))
-      .filter((item) => item.videos.length);
-    const version = `${feed.loading}|${rows.map((item) => (
-      `${item.row.id}:${item.videos.length}:${item.videos[0].id}`)).join('|')}`;
-    if (old && old.parentElement === host && old.dataset.version === version) return;
-    if (old) old.remove();
+    if (!home || home.parentElement !== host) {
+      if (home) home.remove();
+      home = document.createElement('div');
+      home.id = HOME_ID;
+      host.prepend(home);
+    }
 
-    const home = document.createElement('div');
-    home.id = HOME_ID;
-    home.dataset.version = version;
-    for (const item of rows) {
-      for (const video of item.videos) state.videos.set(video.id, { id: video.channelId, handle: '' });
-      home.append(homeRow(item.row, item.videos));
+    // Only rows that have been seen ask for their videos.
+    const seen = state.rows.filter((row) => seenRows.has(row.id));
+    loadFeed(seen.flatMap(rowChannels));
+
+    const wanted = [];
+    for (const row of state.rows) {
+      const videos = seenRows.has(row.id) ? rowVideos(row) : null;
+      // A loaded row without any video is left out.
+      if (videos && !videos.length) continue;
+      const version = videos ? `${row.title}:${videos.length}:${videos[0].id}` : `${row.title}:waiting`;
+      let section = [...home.children].find((child) => child.dataset.row === row.id);
+      if (!section || section.dataset.version !== version) {
+        const fresh = homeRow(row, videos, version);
+        if (section) section.replaceWith(fresh);
+        section = fresh;
+        if (videos) {
+          for (const video of videos) state.videos.set(video.id, { id: video.channelId, handle: '' });
+        } else {
+          section.classList.add('ytctrl-row-waiting');
+          watchRow(section);
+        }
+      }
+      wanted.push(section);
     }
-    if (!rows.length && !feed.loading) {
-      const message = document.createElement('p');
-      message.textContent = t('homeHidden');
-      home.append(message);
+    if (!wanted.length && !feed.loading) {
+      let message = home.querySelector(':scope > p');
+      if (!message) {
+        message = document.createElement('p');
+        message.textContent = t('homeHidden');
+      }
+      wanted.push(message);
     }
-    host.prepend(home);
+    // Put the rows in order, touching the page only when something differs.
+    for (const child of [...home.children]) {
+      if (!wanted.includes(child)) child.remove();
+    }
+    wanted.forEach((section, i) => {
+      if (home.children[i] !== section) home.insertBefore(section, home.children[i] || null);
+    });
   }
 
   // ---- Watch page ----
@@ -444,7 +507,7 @@
       // With own topics the user picks where the channel goes.
       const target = document.createElement('select');
       target.title = t('allowIn');
-      for (const [value, label] of [['', t('personal')], ...state.custom.map((topic) => [topic.id, topic.title])]) {
+      for (const [value, label] of [['', t('noTopic')], ...state.custom.map((topic) => [topic.id, topic.title])]) {
         const option = document.createElement('option');
         option.value = value;
         option.textContent = label;
@@ -467,21 +530,16 @@
     if (!pauseTimer) pauseTimer = setInterval(pauseVideos, 300);
   }
 
-  // Adds the channel to one of the user's own topics, or to the personal list when topicId is empty.
+  // Allows the channel for this user. With a topicId it also goes into that topic of the user.
   async function allowPersonally(owner, topicId) {
     const stored = await platform.getState();
     const settings = ytctrlReadSettings(stored.settings);
-    const topic = settings.custom.find((item) => item.id === topicId);
-    const target = topic ? topic.channels : settings.personal;
-    const exists = target.some((c) => (owner.id && c.id === owner.id)
+    const channel = { id: owner.id, handle: owner.handle ? `@${owner.handle}` : '', name: owner.name || '' };
+    const has = (list) => list.some((c) => (owner.id && c.id === owner.id)
       || (owner.handle && normHandle(c.handle) === owner.handle));
-    if (!exists) {
-      target.push({
-        id: owner.id,
-        handle: owner.handle ? `@${owner.handle}` : '',
-        name: owner.name || '',
-      });
-    }
+    if (!has(settings.personal)) settings.personal.push(channel);
+    const topic = settings.custom.find((item) => item.id === topicId);
+    if (topic && !has(topic.channels)) topic.channels.push(channel);
     // The change listener below picks this up and removes the overlay.
     await platform.setSettings(settings);
   }

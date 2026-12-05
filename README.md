@@ -11,8 +11,8 @@ While study mode is on, only channels on a learning allowlist stay visible. The 
 - The home page shows one row of the latest videos for each topic you turned on, instead of YouTube's recommendations.
 - Shorts are hidden completely.
 - You can allow a channel only for yourself from the block screen.
-- You can turn topics on and off in the popup.
-- You can create your own topics in the popup and add channels to them by handle or channel URL. Each of your topics gets its own row on the home page.
+- Topics only choose the rows on the home page. Turning a topic off hides its row and blocks nothing.
+- You can create your own topics in the popup and add channels to them by handle or channel URL.
 
 ## Install on desktop Chrome
 
@@ -45,18 +45,20 @@ The userscript also works in other userscript managers, such as Violentmonkey or
 
 The userscript has been tested on the mobile and desktop YouTube sites in Chrome. It has not been tested on a real iPhone yet, so please report what you see.
 
-## The allowlist
+## The allowlist and the topics
 
-Each topic has one file under [`lists/`](lists).
+The shared data has two separate files under [`lists/`](lists).
 
-| Topic | File |
-| --- | --- |
-| Programming | [`lists/programming.json`](lists/programming.json) |
-| Data engineering | [`lists/data-engineering.json`](lists/data-engineering.json) |
-| Math and science | [`lists/math-science.json`](lists/math-science.json) |
-| English | [`lists/english.json`](lists/english.json) |
+| File | What it holds | What it decides |
+| --- | --- | --- |
+| [`lists/allowlist.json`](lists/allowlist.json) | Every allowed channel, as one flat list. | Which channels are visible in study mode. |
+| [`lists/topics.json`](lists/topics.json) | Topics. Each topic is a list of handles from the allowlist. | Which rows the home page shows. |
 
-To add a channel, see [CONTRIBUTING.md](CONTRIBUTING.md).
+A channel can be in several topics, or in none. A topic can only name channels that are on the allowlist.
+
+Your own data follows the same split. Your personal channels extend the allowlist, and your own topics group channels for the home page.
+
+To add a channel or a topic, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How it works
 

@@ -1,0 +1,1156 @@
+{
+  "channels": [
+    {
+      "handle": "@3blue1brown",
+      "id": "UCYO_jab_esuFRV4b17AJtAw",
+      "name": "3Blue1Brown",
+      "note": "Visual explanations of math"
+    },
+    {
+      "handle": "@3Blue1BrownKR",
+      "id": "UCJK07Uk2KY9r78ksPoXg-3g",
+      "name": "3Blue1Brown 한국어",
+      "note": "Visual explanations of math in Korean"
+    },
+    {
+      "handle": "@AAmini",
+      "id": "UCtslD4DGH6PKyG_1gFAX7sg",
+      "name": "Alexander Amini",
+      "note": "MIT deep learning lectures"
+    },
+    {
+      "handle": "@abdul_bari",
+      "id": "UCZCFT11CWBi3MHNlGf019nw",
+      "name": "Abdul Bari",
+      "note": "Algorithms lectures"
+    },
+    {
+      "handle": "@AICoffeeBreak",
+      "id": "UCobqgqE4i5Kf7wrxRxhToQA",
+      "name": "AI Coffee Break with Letitia",
+      "note": "Machine learning papers explained"
+    },
+    {
+      "handle": "@Aleph0",
+      "id": "UCzBjutX2PmitNF4avysL-vg",
+      "name": "Aleph 0",
+      "note": "Math explained"
+    },
+    {
+      "handle": "@AlphaPhoenixChannel",
+      "id": "UCCWeRTgd79JL0ilH0ZywSJA",
+      "name": "AlphaPhoenix",
+      "note": "Physics experiments"
+    },
+    {
+      "handle": "@AmoebaSisters",
+      "id": "UCb2GCoLSBXjmI_Qj1vk-44g",
+      "name": "Amoeba Sisters",
+      "note": "Biology lessons"
+    },
+    {
+      "handle": "@andreaskayy",
+      "id": "UCY8mzqqGwl5_bTpBY9qLMAA",
+      "name": "Andreas Kretz",
+      "note": "Data engineering lessons"
+    },
+    {
+      "handle": "@AndrejKarpathy",
+      "id": "UCXUPKJO5MZQN11PqgIvyuvQ",
+      "name": "Andrej Karpathy",
+      "note": "Neural networks from scratch"
+    },
+    {
+      "handle": "@anthonywritescode",
+      "id": "UC46xhU1EH7aywEgvA9syS3w",
+      "name": "anthonywritescode",
+      "note": "Python tooling explained"
+    },
+    {
+      "handle": "@ApacheIceberg",
+      "id": "UCAg-s6wxgQRmEBohfuWTEXA",
+      "name": "Apache Iceberg",
+      "note": "Official Apache Iceberg channel"
+    },
+    {
+      "handle": "@ArjanCodes",
+      "id": "UCVhQ2NnY5Rskt6UjCUkJ_DA",
+      "name": "ArjanCodes",
+      "note": "Software design in Python"
+    },
+    {
+      "handle": "@ArtemKirsanov",
+      "id": "UCR2uRTQ53V_egXKFflMMaaw",
+      "name": "Artem Kirsanov",
+      "note": "Computational neuroscience explained"
+    },
+    {
+      "handle": "@ArvinAsh",
+      "id": "UCpMcsdZf2KkAnfmxiq2MfMQ",
+      "name": "Arvin Ash",
+      "note": "Physics explained"
+    },
+    {
+      "handle": "@AsliEngineering",
+      "id": "UC_b1GUJv_2QiMP4BxC9-Dxg",
+      "name": "Arpit Bhayani",
+      "note": "System design and databases"
+    },
+    {
+      "handle": "@bbclearningenglish",
+      "id": "UCHaHD477h-FeBbVh9Sh7syA",
+      "name": "BBC Learning English",
+      "note": "English lessons from the BBC"
+    },
+    {
+      "handle": "@BenEater",
+      "id": "UCS0N5baNlQWJCUrhCEo8WlA",
+      "name": "Ben Eater",
+      "note": "Computers built from scratch"
+    },
+    {
+      "handle": "@blackpenredpen",
+      "id": "UC_SvYP0k05UKiJ_2ndB02IA",
+      "name": "blackpenredpen",
+      "note": "Calculus problems"
+    },
+    {
+      "handle": "@BranchEducation",
+      "id": "UCdp4_l1vPmpN-gDbUwhaRUQ",
+      "name": "Branch Education",
+      "note": "How technology works"
+    },
+    {
+      "handle": "@brightsideofmaths",
+      "id": "UCdwo4k1RQHTcq_-WS7Cazqg",
+      "name": "The Bright Side of Mathematics",
+      "note": "University math"
+    },
+    {
+      "handle": "@ByteByteGo",
+      "id": "UCZgt6AzoyjslHTC9dz0UoTw",
+      "name": "ByteByteGo",
+      "note": "System design explained"
+    },
+    {
+      "handle": "@ClickHouseDB",
+      "id": "UChtmrD-dsdpspr42P_PyRAw",
+      "name": "ClickHouse",
+      "note": "ClickHouse talks"
+    },
+    {
+      "handle": "@CMUDatabaseGroup",
+      "id": "UCHnBsf2rH-K7pn09rb3qvkA",
+      "name": "CMU Database Group",
+      "note": "CMU database courses and seminars"
+    },
+    {
+      "handle": "@CodeAesthetic",
+      "id": "UCaSCt8s_4nfkRglWCvNSDrg",
+      "name": "CodeAesthetic",
+      "note": "Software design explained"
+    },
+    {
+      "handle": "@CodeEmporium",
+      "id": "UC5_6ZD6s8klmMu9TXEB_1IA",
+      "name": "CodeEmporium",
+      "note": "Machine learning explained"
+    },
+    {
+      "handle": "@CodeOpinion",
+      "id": "UC3RKA4vunFAfrfxiJhPEplw",
+      "name": "CodeOpinion",
+      "note": "Software architecture"
+    },
+    {
+      "handle": "@codingapple",
+      "id": "UCSLrpBAzr-ROVGHQ5EmxnUg",
+      "name": "코딩애플",
+      "note": "Programming courses in Korean"
+    },
+    {
+      "handle": "@codingtech",
+      "id": "UCtxCXg-UvSnTKPOzLH4wJaQ",
+      "name": "Coding Tech",
+      "note": "Software conference talks"
+    },
+    {
+      "handle": "@Computerphile",
+      "id": "UC9-y-6csu5WGm29I7JiwpnA",
+      "name": "Computerphile",
+      "note": "Computer science explained by researchers"
+    },
+    {
+      "handle": "@ConfluentDeveloper",
+      "id": "UCmTK4CrCaDXpuZ-Evl5-b5Q",
+      "name": "Confluent Developer",
+      "note": "Kafka and stream processing courses"
+    },
+    {
+      "handle": "@coohde",
+      "id": "UCvc8kv-i5fvFTJBFAk6n1SA",
+      "name": "생활코딩",
+      "note": "Programming lessons in Korean"
+    },
+    {
+      "handle": "@CoreDumped",
+      "id": "UCL-WQ0DzCPLh7P4PE4susbQ",
+      "name": "Core Dumped",
+      "note": "Computer systems explained"
+    },
+    {
+      "handle": "@coreyms",
+      "id": "UCCezIgC97PvUuR4_gbFUs5g",
+      "name": "Corey Schafer",
+      "note": "Python tutorials"
+    },
+    {
+      "handle": "@CppCon",
+      "id": "UCMlGfpWw-RUdWX_JbLCukXg",
+      "name": "CppCon",
+      "note": "C++ conference talks"
+    },
+    {
+      "handle": "@crashcourse",
+      "id": "UCX6b17PVsYBQ0ip5gyeme-Q",
+      "name": "CrashCourse",
+      "note": "Short courses on many subjects"
+    },
+    {
+      "handle": "@cs50",
+      "id": "UCcabW7890RKJzL968QWEykA",
+      "name": "CS50",
+      "note": "Harvard CS50 lectures"
+    },
+    {
+      "handle": "@DarshilParmar",
+      "id": "UCChmJrVa8kDg05JfCmxpLRw",
+      "name": "Darshil Parmar",
+      "note": "Data engineering tutorials"
+    },
+    {
+      "handle": "@Databricks",
+      "id": "UC3q8O3Bh2Le8Rj1-Q-_UUbA",
+      "name": "Databricks",
+      "note": "Spark and lakehouse talks"
+    },
+    {
+      "handle": "@datacouncilai",
+      "id": "UCGZdaRgswLfee5hDWCG-_0g",
+      "name": "Data Council AI",
+      "note": "Data conference talks"
+    },
+    {
+      "handle": "@DataTalksClub",
+      "id": "UCDvErgK0j5ur3aLgn6U-LqQ",
+      "name": "DataTalksClub ⬛",
+      "note": "Data engineering and ML courses"
+    },
+    {
+      "handle": "@dbt-labs",
+      "id": "UCVpBwKK-ecMEV75y1dYLE5w",
+      "name": "dbt Labs",
+      "note": "dbt talks and courses"
+    },
+    {
+      "handle": "@Deeplearningai",
+      "id": "UCcIXc5mJsHVYTZR1maL5l9w",
+      "name": "DeepLearningAI",
+      "note": "Machine learning courses"
+    },
+    {
+      "handle": "@DevOpsToolkit",
+      "id": "UCfz8x0lVzJpb_dgWm9kPVrw",
+      "name": "DevOps & AI Toolkit",
+      "note": "DevOps tools explained"
+    },
+    {
+      "handle": "@DomainofScience",
+      "id": "UCxqAWLTk1CmBvZFPzeZMd9A",
+      "name": "Domain of Science",
+      "note": "Maps of science fields"
+    },
+    {
+      "handle": "@DrBecky",
+      "id": "UCYNbYGl89UUowy8oXkipC-Q",
+      "name": "Dr. Becky",
+      "note": "Astrophysics explained"
+    },
+    {
+      "handle": "@dream-coding",
+      "id": "UC_4u-bXaba7yrRz_6x6kb_w",
+      "name": "드림코딩",
+      "note": "Web development in Korean"
+    },
+    {
+      "handle": "@Dremio",
+      "id": "UCp5-3pDnAC0HMSh5NBl40Ww",
+      "name": "Dremio",
+      "note": "Lakehouse and Iceberg talks"
+    },
+    {
+      "handle": "@DrTrefor",
+      "id": "UC9rTsvTxJnx1DNrDA3Rqa6A",
+      "name": "Dr. Trefor Bazett",
+      "note": "University math"
+    },
+    {
+      "handle": "@duckdb",
+      "id": "UCQli51lMp-oW0gUHrcIj0jA",
+      "name": "DuckDB",
+      "note": "DuckDB talks"
+    },
+    {
+      "handle": "@E2IELTS",
+      "id": "UCglDIsg_Z9mE2oT9hsrbzFA",
+      "name": "E2 IELTS",
+      "note": "IELTS preparation"
+    },
+    {
+      "handle": "@E2TOEFL",
+      "id": "UClgEU5L6R4RuWZGd99h7qDA",
+      "name": "E2 TOEFL",
+      "note": "TOEFL preparation"
+    },
+    {
+      "handle": "@EcZachly_",
+      "id": "UCAq9f7jFEA7Mtl3qOZy2h1A",
+      "name": "DataExpert",
+      "note": "Data engineering lessons"
+    },
+    {
+      "handle": "@EngineeringMindset",
+      "id": "UCk0fGHsCEzGig-rSzkfCjMw",
+      "name": "The Engineering Mindset",
+      "note": "Engineering explained"
+    },
+    {
+      "handle": "@EnglishAddict",
+      "id": "UC8pPDhxSn1nee70LRKJ0p3g",
+      "name": "English Addict with Mr Duncan",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@EnglishClass101",
+      "id": "UCeTVoczn9NOZA9blls3YgUg",
+      "name": "Learn English with EnglishClass101.com",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@EnglishSpeakingSuccess",
+      "id": "UCiVm8XcbwS8-pcDEa5lFXIA",
+      "name": "English Speaking Success",
+      "note": "IELTS speaking"
+    },
+    {
+      "handle": "@EnglishWithGreg",
+      "id": "UCLvWfeNuywHjhxI17zkMqBg",
+      "name": "English with Greg",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@Englishwithjennifer",
+      "id": "UCEKXieT70wByfvZwP1CxdPQ",
+      "name": "English with Jennifer",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@EnglishwithLucy",
+      "id": "UCz4tgANd4yy8Oe0iXCdSWfA",
+      "name": "English with Lucy",
+      "note": "British English lessons"
+    },
+    {
+      "handle": "@engvidAdam",
+      "id": "UC_0NfufarVw04vDfWFm8z_Q",
+      "name": "Adam’s English Lessons · engVid",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@eons",
+      "id": "UCzR-rom72PHN9Zg7RML9EbA",
+      "name": "PBS Eons",
+      "note": "History of life on Earth"
+    },
+    {
+      "handle": "@ETJEnglish",
+      "id": "UCBHtnQGUChkwG1eyWL5EA9g",
+      "name": "ETJ English",
+      "note": "British pronunciation"
+    },
+    {
+      "handle": "@EugeneKhutoryansky",
+      "id": "UCJ0yBou72Lz9fqeMXh9mkog",
+      "name": "Physics Videos by Eugene Khutoryansky",
+      "note": "Physics animations"
+    },
+    {
+      "handle": "@fermilab",
+      "id": "UCD5B6VoXv41fJ-IW8Wrhz9A",
+      "name": "Fermilab",
+      "note": "Particle physics explained"
+    },
+    {
+      "handle": "@Fireship",
+      "id": "UCsBjURrPoezykLs9EqgamOA",
+      "name": "Fireship",
+      "note": "Short explainers on software topics"
+    },
+    {
+      "handle": "@flinkforward",
+      "id": "UCY8_lgiZLZErZPF47a2hXMA",
+      "name": "Flink Forward",
+      "note": "Flink talks"
+    },
+    {
+      "handle": "@freecodecamp",
+      "id": "UC8butISFwT-Wl7EV0hUK0BQ",
+      "name": "freeCodeCamp.org",
+      "note": "Full-length programming courses"
+    },
+    {
+      "handle": "@gkcs",
+      "id": "UCRPMAqdtSgd0Ipeef7iFsKw",
+      "name": "Gaurav Sen",
+      "note": "System design"
+    },
+    {
+      "handle": "@golang",
+      "id": "UCO3LEtymiLrgvpb59cNsb8A",
+      "name": "The Go Programming Language",
+      "note": "Official Go channel"
+    },
+    {
+      "handle": "@GoogleDevelopers",
+      "id": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+      "name": "Google for Developers",
+      "note": "Google developer talks"
+    },
+    {
+      "handle": "@GopherAcademy",
+      "id": "UCx9QVEApa5BKLw9r8cnOFEA",
+      "name": "Gopher Academy",
+      "note": "GopherCon talks"
+    },
+    {
+      "handle": "@GOTO-",
+      "id": "UCs_tLP3AiwYKwdUHpltJPuA",
+      "name": "GOTO Conferences",
+      "note": "Software conference talks"
+    },
+    {
+      "handle": "@hadar.shemesh",
+      "id": "UClPyOwXLnSMejFdLvJXjA5A",
+      "name": "Accent's Way English with Hadar",
+      "note": "English pronunciation"
+    },
+    {
+      "handle": "@hnasr",
+      "id": "UC_ML5xP23TOWKUcc-oAE_Eg",
+      "name": "Hussein Nasser",
+      "note": "Backend and database engineering"
+    },
+    {
+      "handle": "@HuggingFace",
+      "id": "UCHlNU7kIZhRgSbhHvFoy72w",
+      "name": "Hugging Face",
+      "note": "Machine learning courses"
+    },
+    {
+      "handle": "@ieltsliz",
+      "id": "UCKPpfQUSfHhesyjbskDKSEg",
+      "name": "IELTS Liz",
+      "note": "IELTS preparation"
+    },
+    {
+      "handle": "@inflearn_official",
+      "id": "UC0Y0T9JpgIBbyGDjvy9PbOg",
+      "name": "인프런 inflearn",
+      "note": "Programming courses in Korean"
+    },
+    {
+      "handle": "@infoq",
+      "id": "UCkQX1tChV7Z7l1LFF4L9j_g",
+      "name": "InfoQ",
+      "note": "Software conference talks"
+    },
+    {
+      "handle": "@JacobSorber",
+      "id": "UCwd5VFu4KoJNjkWJZMFJGHQ",
+      "name": "Jacob Sorber",
+      "note": "C and systems programming"
+    },
+    {
+      "handle": "@javidx9",
+      "id": "UC-yuWVUplUJZvieEligKBkA",
+      "name": "javidx9",
+      "note": "Programming from first principles"
+    },
+    {
+      "handle": "@jocoding",
+      "id": "UCQNE2JmbasNYbjGAcuBiRRg",
+      "name": "조코딩 JoCoding",
+      "note": "Programming for beginners in Korean"
+    },
+    {
+      "handle": "@jonhoo",
+      "id": "UC_iD0xppBwwsrM9DegC5cQQ",
+      "name": "Jon Gjengset",
+      "note": "Rust in depth"
+    },
+    {
+      "handle": "@jordanhasnolife5163",
+      "id": "UCbvDQKzAJ5GwCjTrv4FWkxg",
+      "name": "Jordan has no life",
+      "note": "System design"
+    },
+    {
+      "handle": "@kakaotech",
+      "id": "UCdQF7F6hwjSpulj_fwB9iDQ",
+      "name": "kakao tech",
+      "note": "Tech talks in Korean"
+    },
+    {
+      "handle": "@KevinPowell",
+      "id": "UCJZv4d5rbIKd4QHMPkcABCw",
+      "name": "Kevin Powell",
+      "note": "CSS tutorials"
+    },
+    {
+      "handle": "@khanacademy",
+      "id": "UC4a-Gbdw7vOaccHmFo40b9g",
+      "name": "Khan Academy",
+      "note": "Lessons for school and college subjects"
+    },
+    {
+      "handle": "@kleppmann",
+      "id": "UClB4KPy5LkJj1t3SgYVtMOQ",
+      "name": "Martin Kleppmann",
+      "note": "Distributed systems lectures"
+    },
+    {
+      "handle": "@KodeKloud",
+      "id": "UCSWj8mqQCcrcBlXPi4ThRDQ",
+      "name": "KodeKloud",
+      "note": "DevOps courses"
+    },
+    {
+      "handle": "@kurzgesagt",
+      "id": "UCsXVk37bltHxD1rDPwtNM8Q",
+      "name": "Kurzgesagt – In a Nutshell",
+      "note": "Science explained with animation"
+    },
+    {
+      "handle": "@kurzgesagt_kr",
+      "id": "UC8rKCy_tipwTEY3RdkNCKmw",
+      "name": "한눈에 보는 세상 – Kurzgesagt",
+      "note": "Science explained in Korean"
+    },
+    {
+      "handle": "@LearnEnglishwithBobtheCanadian",
+      "id": "UCZJJTxA36ZPNTJ1WFIByaeA",
+      "name": "Learn English with Bob the Canadian",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@LearnEnglishWithTVSeries",
+      "id": "UCKgpamMlm872zkGDcBJHYDg",
+      "name": "Learn English With TV Series",
+      "note": "English from TV series"
+    },
+    {
+      "handle": "@letsgetrusty",
+      "id": "UCSp-OaMpsO8K0KkOqyBl7_w",
+      "name": "Let's Get Rusty",
+      "note": "Rust tutorials"
+    },
+    {
+      "handle": "@linguamarina",
+      "id": "UCAQg09FkoobmLquNNoO4ulg",
+      "name": "linguamarina",
+      "note": "English and study abroad"
+    },
+    {
+      "handle": "@LookingGlassUniverse",
+      "id": "UCFk__1iexL3T5gvGcMpeHNA",
+      "name": "Looking Glass Universe",
+      "note": "Quantum physics explained"
+    },
+    {
+      "handle": "@LowLevelTV",
+      "id": "UC6biysICWOJ-C3P4Tyeggzg",
+      "name": "Low Level",
+      "note": "Low-level programming and security"
+    },
+    {
+      "handle": "@Mahesh_Shenoy",
+      "id": "UCGfFUc6eWxfbtjYeun6r9xg",
+      "name": "FloatHeadPhysics",
+      "note": "Physics explained"
+    },
+    {
+      "handle": "@mathemaniac",
+      "id": "UCrlZs71h3mTR45FgQNINfrg",
+      "name": "Mathemaniac",
+      "note": "Math explained visually"
+    },
+    {
+      "handle": "@Mathologer",
+      "id": "UC1_uAIS3r8Vu6JjXWvastJg",
+      "name": "Mathologer",
+      "note": "Math explained visually"
+    },
+    {
+      "handle": "@mCoding",
+      "id": "UCaiL2GDNpLYH6Wokkk1VNcg",
+      "name": "mCoding",
+      "note": "Python in depth"
+    },
+    {
+      "handle": "@MichaelPennMath",
+      "id": "UC6jM0RFkr4eSkzT5Gx0HOAw",
+      "name": "Michael Penn",
+      "note": "University math problems"
+    },
+    {
+      "handle": "@MinuteEarth",
+      "id": "UCeiYXex_fwgYDonaTcSIk6w",
+      "name": "MinuteEarth",
+      "note": "Earth science explained"
+    },
+    {
+      "handle": "@MinutePhysics",
+      "id": "UCUHW94eEFW7hkUMVaZz4eDg",
+      "name": "minutephysics",
+      "note": "Physics explained"
+    },
+    {
+      "handle": "@misterwootube",
+      "id": "UCq0EGvLTyy-LLT1oUSO_0FQ",
+      "name": "Eddie Woo",
+      "note": "School math lessons"
+    },
+    {
+      "handle": "@mitocw",
+      "id": "UCEBb1b_L6zDS3xTUrIALZOw",
+      "name": "MIT OpenCourseWare",
+      "note": "MIT course lectures"
+    },
+    {
+      "handle": "@mmmEnglish_Emma",
+      "id": "UCrRiVfHqBIIvSgKmgnSY66g",
+      "name": "mmmEnglish",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@ModernSoftwareEngineeringYT",
+      "id": "UCCfqyGl3nq_V0bo64CjZh8g",
+      "name": "Modern Software Engineering",
+      "note": "Software engineering practices"
+    },
+    {
+      "handle": "@morphocular",
+      "id": "UCu7Zwf4X_OQ-TEnou0zdyRA",
+      "name": "Morphocular",
+      "note": "Math explained visually"
+    },
+    {
+      "handle": "@nadocoding",
+      "id": "UC7iAOLiALt2rtMVAWWl4pnw",
+      "name": "나도코딩",
+      "note": "Programming courses in Korean"
+    },
+    {
+      "handle": "@NancyPi",
+      "id": "UCRGXV1QlxZ8aucmE45tRx8w",
+      "name": "NancyPi",
+      "note": "Calculus tutorials"
+    },
+    {
+      "handle": "@naver_d2",
+      "id": "UCNrehnUq7Il-J7HQxrzp7CA",
+      "name": "NAVER D2",
+      "note": "Tech talks in Korean"
+    },
+    {
+      "handle": "@NeetCode",
+      "id": "UC_mYaQAE6-71rjSN6CeCA-g",
+      "name": "NeetCode",
+      "note": "Algorithms and interview problems"
+    },
+    {
+      "handle": "@NetNinja",
+      "id": "UCW5YeuERMmlnqo4oq8vwUpg",
+      "name": "Net Ninja",
+      "note": "Web development courses"
+    },
+    {
+      "handle": "@newlecture",
+      "id": "UCroaCzR33H7l2VbrAMAvHAQ",
+      "name": "𝙉𝙚𝙬 𝙇𝙚𝙘𝙩𝙪𝙧𝙚",
+      "note": "Programming lectures in Korean"
+    },
+    {
+      "handle": "@NoBoilerplate",
+      "id": "UCUMwY9iS8oMyWDYIe6_RmoA",
+      "name": "No Boilerplate",
+      "note": "Rust explained"
+    },
+    {
+      "handle": "@nomadcoders",
+      "id": "UCUpJs89fSBXNolQGOYKn0YQ",
+      "name": "노마드 코더 Nomad Coders",
+      "note": "Programming courses in Korean"
+    },
+    {
+      "handle": "@nullnull_not_eq_null",
+      "id": "UCdGTtaI-ERLjzZNLuBj3X6A",
+      "name": "널널한 개발자 TV",
+      "note": "Computer science in Korean"
+    },
+    {
+      "handle": "@numberphile",
+      "id": "UCoxcjq-8xIDTYp3uz647V5A",
+      "name": "Numberphile",
+      "note": "Videos about numbers and math"
+    },
+    {
+      "handle": "@Oxfordonlineenglish1",
+      "id": "UCNbeSPp8RYKmHUliYBUDizg",
+      "name": "Oxford Online English",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@papateachme",
+      "id": "UCwk6ifONlkvqnoMF2uyA05g",
+      "name": "Learn English with Papa Teach Me",
+      "note": "English lessons"
+    },
+    {
+      "handle": "@patrickjmt",
+      "id": "UCFe6jenM1Bc54qtBsIJGRZQ",
+      "name": "Patrick J",
+      "note": "Math tutorials"
+    },
+    {
+      "handle": "@pbsspacetime",
+      "id": "UC7_gcs09iThXybpVgjHZ_7g",
+      "name": "PBS Space Time",
+      "note": "Physics and astronomy explained"
+    },
+    {
+      "handle": "@periodicvideos",
+      "id": "UCtESv1e7ntJaLJYKIO1FoYw",
+      "name": "Periodic Videos",
+      "note": "Chemistry of the elements"
+    },
+    {
+      "handle": "@PhysicsExplainedVideos",
+      "id": "UCIZ5ZOeiXYbmKTl_85ghNPw",
+      "name": "Physics Explained",
+      "note": "Physics derivations"
+    },
+    {
+      "handle": "@physicsgirl",
+      "id": "UC7DdEm33SyaTDtWYGO2CwdA",
+      "name": "Physics Girl",
+      "note": "Physics explained"
+    },
+    {
+      "handle": "@PostgresTV",
+      "id": "UCqX_FVBw4RL-DMDwZ_H86gg",
+      "name": "PostgresTV",
+      "note": "PostgreSQL talks"
+    },
+    {
+      "handle": "@PracticalEngineeringChannel",
+      "id": "UCMOqf8ab-42UUQIdVoKwjlQ",
+      "name": "Practical Engineering",
+      "note": "Civil engineering explained"
+    },
+    {
+      "handle": "@ProfessorDaveExplains",
+      "id": "UC0cd_-e49hZpWLH3UIwoWRA",
+      "name": "Professor Dave Explains",
+      "note": "Science lessons"
+    },
+    {
+      "handle": "@ProfessorLeonard",
+      "id": "UCoHhuummRZaIVX7bD4t2czg",
+      "name": "Professor Leonard",
+      "note": "Full math lectures"
+    },
+    {
+      "handle": "@programmingwithmosh",
+      "id": "UCWv7vMbMWH4-V0ZXdmDpPBA",
+      "name": "Programming with Mosh",
+      "note": "Programming courses"
+    },
+    {
+      "handle": "@rachelsenglish",
+      "id": "UCvn_XCl_mgQmt3sD753zdJA",
+      "name": "Rachel's English",
+      "note": "American pronunciation"
+    },
+    {
+      "handle": "@RealEngineering",
+      "id": "UCR1IuLEqb6UEA_zQ81kwXfg",
+      "name": "Real Engineering",
+      "note": "Engineering explained"
+    },
+    {
+      "handle": "@Reducible",
+      "id": "UCK8XIGR5kRidIw2fWqwyHRA",
+      "name": "Reducible",
+      "note": "Computer science explained"
+    },
+    {
+      "handle": "@ritvikmath",
+      "id": "UCUcpVoi5KkJmnE3bvEhHR0Q",
+      "name": "ritvikmath",
+      "note": "Data science math"
+    },
+    {
+      "handle": "@SabinCivil",
+      "id": "UCqZQJ4600a9wIfMPbYc60OQ",
+      "name": "Sabin Civil Engineering",
+      "note": "Engineering explained"
+    },
+    {
+      "handle": "@ScienceAsylum",
+      "id": "UCXgNowiGxwwnLeQ7DXTwXPg",
+      "name": "The Science Asylum",
+      "note": "Physics explained"
+    },
+    {
+      "handle": "@ScienceClicEN",
+      "id": "UCWvq4kcdNI1r1jZKFw9TiUA",
+      "name": "ScienceClic English",
+      "note": "Physics explained with animation"
+    },
+    {
+      "handle": "@ScienceDream",
+      "id": "UCIk1-yPCTnFuzfgu4gyfWqw",
+      "name": "과학드림 [Science Dream]",
+      "note": "Science in Korean"
+    },
+    {
+      "handle": "@SciShow",
+      "id": "UCZYTClx2T1of7BRZ86-8fow",
+      "name": "SciShow",
+      "note": "Science explained"
+    },
+    {
+      "handle": "@SeattleDataGuy",
+      "id": "UCmLGJ3VYBcfRaWbP6JLJcpA",
+      "name": "Seattle Data Guy",
+      "note": "Data engineering careers and practice"
+    },
+    {
+      "handle": "@SebastianLague",
+      "id": "UCmtyQOKKmrMVaKuRXz02jbQ",
+      "name": "Sebastian Lague",
+      "note": "Coding explorations"
+    },
+    {
+      "handle": "@SebastianRaschka",
+      "id": "UC_CzsS7UTjcxJ-xXp1ftxtA",
+      "name": "Sebastian Raschka",
+      "note": "Machine learning lectures"
+    },
+    {
+      "handle": "@sentdex",
+      "id": "UCfzlCWGWYyIQ0aLC5w48gBQ",
+      "name": "sentdex",
+      "note": "Python and machine learning tutorials"
+    },
+    {
+      "handle": "@SerranoAcademy",
+      "id": "UCgBncpylJ1kiVaPyP-PZauQ",
+      "name": "Luis Serrano Academy",
+      "note": "Machine learning explained"
+    },
+    {
+      "handle": "@sixtysymbols",
+      "id": "UCvBqzzvUBLCs8Y7Axb-jZew",
+      "name": "Sixty Symbols",
+      "note": "Physics and astronomy"
+    },
+    {
+      "handle": "@smartereveryday",
+      "id": "UC6107grRI4m0o2-emgoDnAA",
+      "name": "SmarterEveryDay",
+      "note": "Science and engineering explored"
+    },
+    {
+      "handle": "@snowflakedevelopers",
+      "id": "UCxgY7r-o_ql8ADIdyiQr3Zw",
+      "name": "Snowflake Developers",
+      "note": "Snowflake developer talks"
+    },
+    {
+      "handle": "@SpeakEnglishWithVanessa",
+      "id": "UCxJGMJbjokfnr2-s4_RXPxQ",
+      "name": "Speak English With Vanessa",
+      "note": "English conversation"
+    },
+    {
+      "handle": "@standupmaths",
+      "id": "UCSju5G2aFaWMqn-_0YBtq5A",
+      "name": "Stand-up Maths",
+      "note": "Recreational math"
+    },
+    {
+      "handle": "@stanfordonline",
+      "id": "UCBa5G_ESCn8Yd4vw5U-gIcg",
+      "name": "Stanford Online",
+      "note": "Stanford course lectures"
+    },
+    {
+      "handle": "@StarburstData",
+      "id": "UCXjkuWSO9CV_cSI3Mvo4a4w",
+      "name": "Starburst",
+      "note": "Trino and lakehouse talks"
+    },
+    {
+      "handle": "@statquest",
+      "id": "UCtYLUTtgS3k1Fg4y5tAhLbw",
+      "name": "StatQuest with Josh Starmer",
+      "note": "Statistics and machine learning explained"
+    },
+    {
+      "handle": "@SteveMould",
+      "id": "UCEIwxahdLz7bap-VDs9h35A",
+      "name": "Steve Mould",
+      "note": "Science demonstrations"
+    },
+    {
+      "handle": "@StrangeLoopConf",
+      "id": "UC_QIfHvN9auy2CoOdSfMWDw",
+      "name": "Strange Loop Conference",
+      "note": "Software conference talks"
+    },
+    {
+      "handle": "@takeUforward",
+      "id": "UCJskGeByzRRSvmOyZOz61ig",
+      "name": "take U forward",
+      "note": "Data structures and algorithms"
+    },
+    {
+      "handle": "@tdewitt451",
+      "id": "UCj3EXpr5v35g3peVWnVLoew",
+      "name": "Tyler DeWitt",
+      "note": "Chemistry lessons"
+    },
+    {
+      "handle": "@TechWithTim",
+      "id": "UC4JX40jDee_tINbkjycV4Sg",
+      "name": "Tech With Tim",
+      "note": "Python and software tutorials"
+    },
+    {
+      "handle": "@TechWorldwithNana",
+      "id": "UCdngmbVKX1Tgre699-XLlUA",
+      "name": "TechWorld with Nana",
+      "note": "DevOps tutorials"
+    },
+    {
+      "handle": "@TED",
+      "id": "UCAuUUnT6oDeKwE6v1NGQxug",
+      "name": "TED",
+      "note": "Talks, useful for listening practice"
+    },
+    {
+      "handle": "@TEDEd",
+      "id": "UCsooa4yRKGN_zEE8iknghZA",
+      "name": "TED-Ed",
+      "note": "Animated lessons"
+    },
+    {
+      "handle": "@TheActionLab",
+      "id": "UC1VLQPn9cYSqx8plbk9RxxQ",
+      "name": "The Action Lab",
+      "note": "Science experiments"
+    },
+    {
+      "handle": "@TheAIEpiphany",
+      "id": "UCj8shE7aIn4Yawwbo2FceCQ",
+      "name": "Aleksa Gordić - The AI Epiphany",
+      "note": "Machine learning papers and code"
+    },
+    {
+      "handle": "@TheCherno",
+      "id": "UCQ-W1KE9EYfdxhL6S4twUNw",
+      "name": "The Cherno",
+      "note": "C++ and game engine tutorials"
+    },
+    {
+      "handle": "@TheCodingTrain",
+      "id": "UCvjgXvBlbQiydffZU7m1_aw",
+      "name": "The Coding Train",
+      "note": "Creative coding tutorials"
+    },
+    {
+      "handle": "@TheEfficientEngineer",
+      "id": "UCXAS_Ekkq0iFJ9dSUIkcAkw",
+      "name": "The Efficient Engineer",
+      "note": "Engineering explained"
+    },
+    {
+      "handle": "@TheOrganicChemistryTutor",
+      "id": "UCEWpbFLzoYGPfuWUMFPSaoA",
+      "name": "The Organic Chemistry Tutor",
+      "note": "Math and science tutorials"
+    },
+    {
+      "handle": "@TheRoyalInstitution",
+      "id": "UCYeF244yNGuFefuFKqxIAXw",
+      "name": "The Royal Institution",
+      "note": "Science lectures"
+    },
+    {
+      "handle": "@tibees",
+      "id": "UC52kszkc08-acFOuogFl5jw",
+      "name": "Tibees",
+      "note": "Math and physics history"
+    },
+    {
+      "handle": "@TOEFLTV",
+      "id": "UCK_9D98CZ8GIp972hhi2Ruw",
+      "name": "TOEFL TV",
+      "note": "Official TOEFL test preparation"
+    },
+    {
+      "handle": "@tofluency",
+      "id": "UC32mYgIHS-e3C3Eyd2tRw6g",
+      "name": "To Fluency",
+      "note": "English conversation"
+    },
+    {
+      "handle": "@TraversyMedia",
+      "id": "UC29ju8bIPH5as8OGnQzwJyA",
+      "name": "Traversy Media",
+      "note": "Web development tutorials"
+    },
+    {
+      "handle": "@TrinoDB",
+      "id": "UCpqxUwvIA6vaXW45KO1GMhA",
+      "name": "Trino",
+      "note": "Trino talks"
+    },
+    {
+      "handle": "@TSTPrep",
+      "id": "UCL0ZOT3eKp4RvKcQyBZJ4bw",
+      "name": "TST Prep TOEFL",
+      "note": "TOEFL preparation"
+    },
+    {
+      "handle": "@TwoMinutePapers",
+      "id": "UCbfYPyITQ-7l4upoX8nvctg",
+      "name": "Two Minute Papers",
+      "note": "Research papers explained"
+    },
+    {
+      "handle": "@umarjamilai",
+      "id": "UCtAcpQcYerN8xxZJYTfWBMw",
+      "name": "Umar Jamil",
+      "note": "Deep learning models explained"
+    },
+    {
+      "handle": "@Unrealscience",
+      "id": "UCMc4EmuDxnHPc6pgGW-QWvQ",
+      "name": "안될과학 Unrealscience",
+      "note": "Science in Korean"
+    },
+    {
+      "handle": "@upandatom",
+      "id": "UCSIvk78tK2TiviLQn4fSHaw",
+      "name": "Up and Atom",
+      "note": "Physics and math explained"
+    },
+    {
+      "handle": "@vcubingx",
+      "id": "UCv0nF8zWevEsSVcmz6mlw6A",
+      "name": "vcubingx",
+      "note": "Math explained visually"
+    },
+    {
+      "handle": "@veritasium",
+      "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
+      "name": "Veritasium",
+      "note": "Science and engineering explained"
+    },
+    {
+      "handle": "@voalearningenglish",
+      "id": "UCKyTokYo0nK2OA-az-sDijA",
+      "name": "VOA Learning English",
+      "note": "News in slow English"
+    },
+    {
+      "handle": "@Vsauce",
+      "id": "UC6nSFpj9HTCZ5t-N3Rm3-HA",
+      "name": "Vsauce",
+      "note": "Science questions explored"
+    },
+    {
+      "handle": "@WebDevSimplified",
+      "id": "UCFbNIlppjAuEX4znoulh0Cw",
+      "name": "Web Dev Simplified",
+      "note": "Web development tutorials"
+    },
+    {
+      "handle": "@WelchLabs",
+      "id": "UConVfxXodg78Tzh5nNu85Ew",
+      "name": "Welch Labs",
+      "note": "Math and machine learning explained"
+    },
+    {
+      "handle": "@WilliamFiset-videos",
+      "id": "UCD8yeTczadqdARzQUp29PJw",
+      "name": "WilliamFiset",
+      "note": "Algorithms and data structures"
+    },
+    {
+      "handle": "@woowatech",
+      "id": "UC-mOekGSesms0agFntnQang",
+      "name": "우아한테크",
+      "note": "Tech talks in Korean"
+    },
+    {
+      "handle": "@WorldScienceFestival",
+      "id": "UCShHFwKyhcDo3g7hr4f1R8A",
+      "name": "World Science Festival",
+      "note": "Science talks"
+    },
+    {
+      "handle": "@yalco-coding",
+      "id": "UC2nkWbaJt1KQDi2r2XclzTQ",
+      "name": "얄팍한 코딩사전",
+      "note": "Programming lessons in Korean"
+    },
+    {
+      "handle": "@YaleCourses",
+      "id": "UC4EY_qnSeAP1xGsh61eOoJA",
+      "name": "YaleCourses",
+      "note": "Yale course lectures"
+    },
+    {
+      "handle": "@YannicKilcher",
+      "id": "UCZHmQk67mSJgfCCTn7xBfew",
+      "name": "Yannic Kilcher",
+      "note": "Machine learning papers explained"
+    },
+    {
+      "handle": "@zachstar",
+      "id": "UCpCSAcbqs-sjEVfk_hMfY9w",
+      "name": "Zach Star",
+      "note": "Applied math and engineering"
+    },
+    {
+      "handle": "@zerochotv",
+      "id": "UCp-vBtwvBmDiGqjvLjChaJw",
+      "name": "ZeroCho TV",
+      "note": "Web development in Korean"
+    }
+  ]
+}

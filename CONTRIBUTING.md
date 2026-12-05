@@ -18,13 +18,13 @@ When you are not sure, open the pull request anyway and explain why the channel 
 You need Node.js 22 or later.
 
 1. Fork the repository and create a branch.
-2. Run the helper with the topic and the channel handle.
+2. Run the helper with the channel handle.
 
    ```bash
-   node scripts/add-channel.mjs programming @freecodecamp "Full-length programming courses"
+   node scripts/add-channel.mjs @freecodecamp --topic programming --note "Full-length programming courses"
    ```
 
-   The helper looks up the channel ID and name on youtube.com and inserts the entry in sorted order. The last argument is an optional short note.
+   The helper looks up the channel ID and name on youtube.com and inserts the entry in sorted order. `--topic` and `--note` are optional, and `--topic` can be given more than once.
 
 3. Check the lists.
 
@@ -36,9 +36,9 @@ You need Node.js 22 or later.
 
 One pull request can add several channels.
 
-## Add a channel by hand
+## How the two files work
 
-Each entry in `lists/<topic>.json` looks like this.
+`lists/allowlist.json` is the allowlist. A channel is allowed when it is in this file, and for no other reason.
 
 ```json
 {
@@ -56,15 +56,32 @@ Each entry in `lists/<topic>.json` looks like this.
 | `name` | yes | The channel name as YouTube shows it. |
 | `note` | no | One short line about what the channel teaches. |
 
-To find the channel ID, open the channel page, click **more** in the description, then **Share channel**, then **Copy channel ID**.
+To find the channel ID by hand, open the channel page, click **more** in the description, then **Share channel**, then **Copy channel ID**.
 
-Entries are sorted by handle, ignoring case. `node scripts/validate.mjs --fix` sorts and formats the files for you.
+`lists/topics.json` groups allowed channels for the home page. It does not allow or block anything.
+
+```json
+{
+  "id": "math-science",
+  "title": { "en": "Math and science", "ko": "수학·과학" },
+  "channels": ["@3blue1brown", "@numberphile"]
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | Lowercase words joined by `-`. |
+| `title` | yes | The row title. `en` is required, other languages are optional. |
+| `channels` | yes | Handles from `allowlist.json`. |
+
+Both files are sorted by handle, ignoring case. `node scripts/validate.mjs --fix` sorts and formats them for you.
 
 ## Add a topic
 
-1. Create `lists/<topic>.json` with `{ "channels": [] }`. Use lowercase words joined by `-` for the name.
-2. Add the topic to `lists/index.json` with an English title. Other languages are optional.
-3. Add the topic to the table in `README.md`.
+1. Add the topic to `lists/topics.json` with an `id`, an English title and at least one channel.
+2. Every channel of the topic must already be in `lists/allowlist.json`.
+
+The order of the topics in the file is the order of the rows on the home page.
 
 ## Remove a channel
 

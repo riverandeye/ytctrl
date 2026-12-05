@@ -29,7 +29,7 @@ const YTCTRL_PLATFORM = (() => {
 
   function storedLists() {
     const lists = read(LISTS_KEY);
-    return lists && Array.isArray(lists.topics) ? lists : null;
+    return lists && Array.isArray(lists.channels) && Array.isArray(lists.topics) ? lists : null;
   }
 
   async function sync(force) {
@@ -37,8 +37,8 @@ const YTCTRL_PLATFORM = (() => {
     const age = lists ? Date.now() - lists.updatedAt : Infinity;
     if (!force && age < YTCTRL_CONFIG.syncPeriodMinutes * 60 * 1000) return true;
     try {
-      const topics = await ytctrlReadLists(YTCTRL_CONFIG.remoteListsUrl);
-      write(LISTS_KEY, { topics, source: 'remote', updatedAt: Date.now() });
+      const lists = await ytctrlReadLists(YTCTRL_CONFIG.remoteListsUrl);
+      write(LISTS_KEY, { ...lists, source: 'remote', updatedAt: Date.now() });
       notify();
       return true;
     } catch (e) {
@@ -65,7 +65,9 @@ const YTCTRL_PLATFORM = (() => {
     async getState() {
       return {
         settings: read(SETTINGS_KEY),
-        lists: storedLists() || { topics: YTCTRL_BUNDLED.topics, source: 'bundled', updatedAt: 0 },
+        lists: storedLists() || {
+          channels: YTCTRL_BUNDLED.channels, topics: YTCTRL_BUNDLED.topics, source: 'bundled', updatedAt: 0,
+        },
       };
     },
 
