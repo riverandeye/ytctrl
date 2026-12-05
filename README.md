@@ -8,7 +8,8 @@ While study mode is on, only channels on a learning allowlist stay visible. The 
 
 - Search results, recommendations, playlists and channel pages show only videos from allowed channels.
 - Opening a video from any other channel shows a block screen and pauses the video.
-- The home feed and Shorts are hidden completely.
+- The home page shows one row of the latest videos for each topic you turned on, instead of YouTube's recommendations.
+- Shorts are hidden completely.
 - You can allow a channel only for yourself from the block screen.
 - You can turn topics on and off in the popup.
 
@@ -69,6 +70,7 @@ The extension makes no network request other than downloading the lists from thi
 
 - YouTube changes its page structure often. When a tile type is missed, please open an issue.
 - The extension covers `www.youtube.com`. The userscript also covers `m.youtube.com`. YouTube Music and the YouTube app are not covered.
+- On `m.youtube.com` the home page shows only a short message. The latest-videos feed is available on `www.youtube.com`.
 - The userscript keeps its settings in the browser storage of the YouTube site, so `www.youtube.com` and `m.youtube.com` have separate settings.
 - A search with few allowed results can keep loading more results for a while.
 

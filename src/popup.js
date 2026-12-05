@@ -15,10 +15,16 @@ async function getSettings() {
   return readSettings((await chrome.storage.local.get('settings')).settings);
 }
 
-async function update(change) {
-  const settings = await getSettings();
-  change(settings);
-  await chrome.storage.local.set({ settings });
+// Changes run one after another, so two quick clicks cannot overwrite each other.
+let pendingUpdate = Promise.resolve();
+
+function update(change) {
+  pendingUpdate = pendingUpdate.then(async () => {
+    const settings = await getSettings();
+    change(settings);
+    await chrome.storage.local.set({ settings });
+  });
+  return pendingUpdate;
 }
 
 function topicTitle(topic) {

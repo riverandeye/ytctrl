@@ -24,20 +24,136 @@ html[data-ytctrl-mode="on"] :is(
   display: none !important;
 }
 
-/* The home feed is hidden as a whole. */
+/* The home feed is replaced by the latest videos of the allowed channels. */
 html[data-ytctrl-mode="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
-html[data-ytctrl-mode="on"][data-ytctrl-page="home"] ytm-browse > * {
+html[data-ytctrl-mode="on"][data-ytctrl-page="home"] ytm-browse > :not(#ytctrl-home) {
   display: none !important;
 }
 
-html[data-ytctrl-mode="on"] ytd-browse[page-subtype="home"]::before,
-html[data-ytctrl-mode="on"][data-ytctrl-page="home"] ytm-browse::before {
-  content: var(--ytctrl-home-message, "");
-  display: block;
-  padding: 96px 24px;
+#ytctrl-home {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: Roboto, Arial, sans-serif;
+  color: #0f0f0f;
+  /* Above YouTube's frosted header layer (2018) and below its top bar (2020). */
+  position: relative;
+  z-index: 2019;
+}
+
+/* YouTube marks its dark theme with this attribute. */
+html[dark] #ytctrl-home {
+  color: #f1f1f1;
+}
+
+html[dark] #ytctrl-home p,
+html[dark] #ytctrl-home .ytctrl-card-meta {
+  color: #aaa;
+}
+
+#ytctrl-home .ytctrl-row {
+  margin-bottom: 32px;
+}
+
+#ytctrl-home h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#ytctrl-home p {
+  padding: 72px 0;
   text-align: center;
   font-size: 18px;
-  color: var(--yt-spec-text-secondary, #606060);
+  color: #606060;
+}
+
+#ytctrl-home .ytctrl-strip-wrap {
+  position: relative;
+}
+
+#ytctrl-home .ytctrl-strip {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+#ytctrl-home .ytctrl-strip::-webkit-scrollbar {
+  display: none;
+}
+
+#ytctrl-home .ytctrl-card {
+  display: flex;
+  flex: 0 0 min(280px, 70vw);
+  flex-direction: column;
+  gap: 4px;
+  scroll-snap-align: start;
+  color: inherit;
+  text-decoration: none;
+}
+
+#ytctrl-home .ytctrl-scroll {
+  position: absolute;
+  top: 58px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #0f0f0f;
+  font-size: 26px;
+  line-height: 1;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transition: opacity 0.15s;
+  cursor: pointer;
+}
+
+#ytctrl-home .ytctrl-scroll-prev {
+  left: -12px;
+}
+
+#ytctrl-home .ytctrl-scroll-next {
+  right: -12px;
+}
+
+#ytctrl-home .ytctrl-strip-wrap:hover .ytctrl-scroll {
+  opacity: 1;
+}
+
+html[dark] #ytctrl-home .ytctrl-scroll {
+  background: #272727;
+  color: #f1f1f1;
+}
+
+#ytctrl-home .ytctrl-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: rgba(128, 128, 128, 0.2);
+}
+
+#ytctrl-home .ytctrl-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+#ytctrl-home .ytctrl-card-meta {
+  font-size: 13px;
+  color: #606060;
 }
 
 /* Shorts. */
@@ -50,6 +166,7 @@ html[data-ytctrl-mode="on"] :is(
   ytm-shorts-lockup-view-model-v2,
   ytd-rich-item-renderer:has(a[href^="/shorts/"]),
   ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+  ytd-guide-entry-renderer:has(a[title="Shorts"]),
   ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
   ytm-reel-shelf-renderer,
   ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),

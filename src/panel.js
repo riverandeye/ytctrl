@@ -13,10 +13,16 @@
     };
   }
 
-  async function update(change) {
-    const settings = readSettings((await platform.getState()).settings);
-    change(settings);
-    await platform.setSettings(settings);
+  // Changes run one after another, so two quick taps cannot overwrite each other.
+  let pendingUpdate = Promise.resolve();
+
+  function update(change) {
+    pendingUpdate = pendingUpdate.then(async () => {
+      const settings = readSettings((await platform.getState()).settings);
+      change(settings);
+      await platform.setSettings(settings);
+    });
+    return pendingUpdate;
   }
 
   function element(tag, props, ...children) {

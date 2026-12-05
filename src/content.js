@@ -28,6 +28,11 @@
   const platform = YTCTRL_PLATFORM;
   // The owner of a watch page can take a moment to show up. After this long it counts as unknown.
   const OWNER_WAIT_MS = 3000;
+  const HOME_ID = 'ytctrl-home';
+  const FEED_CACHE_KEY = 'ytctrl:feed';
+  const FEED_MAX_AGE_MS = 30 * 60 * 1000;
+  const FEED_PER_CHANNEL = 5;
+  const FEED_PER_ROW = 24;
 
   const state = {
     enabled: false,
@@ -36,11 +41,15 @@
     names: new Set(),
     // True when a personal entry has a handle but no channel ID.
     handleOnly: false,
+    // Home page rows: one per enabled topic, plus one for personal channels.
+    rows: [],
     videos: new Map(), // video ID -> { id, handle }
   };
   let scanTimer = 0;
   let pauseTimer = 0;
   let ownerTimer = 0;
+  // Latest videos per channel ID, shown on the home page.
+  const feed = { channels: new Map(), loading: false, cacheRead: false };
   let navigatedAt = Date.now();
   let lastUrl = location.href;
 
@@ -82,11 +91,19 @@
       if (channel.handle) state.handles.add(normHandle(channel.handle));
       if (channel.name) state.names.add(normName(channel.name));
     };
+    state.rows = [];
+    const addRow = (id, title, channels) => {
+      const channelIds = channels.map((channel) => channel.id).filter(Boolean);
+      if (channelIds.length) state.rows.push({ id, title, channelIds });
+    };
     for (const topic of (lists && lists.topics) || []) {
       if (settings.topics[topic.id] === false) continue;
       topic.channels.forEach(add);
+      const title = topic.title || {};
+      addRow(topic.id, title[platform.language] || title.en || topic.id, topic.channels);
     }
     settings.personal.forEach(add);
+    addRow('personal', t('personal'), settings.personal);
     state.handleOnly = settings.personal.some((channel) => channel.handle && !channel.id);
   }
 
@@ -111,10 +128,8 @@
     const root = document.documentElement;
     if (state.enabled) {
       root.dataset.ytctrlMode = 'on';
-      root.style.setProperty('--ytctrl-home-message', JSON.stringify(t('homeHidden')));
     } else {
       delete root.dataset.ytctrlMode;
-      root.style.removeProperty('--ytctrl-home-message');
     }
     scan();
   }
@@ -156,6 +171,169 @@
       const mark = nested ? 'skip' : tileAllowed(tile, pageChannel) ? 'ok' : 'hide';
       if (tile.dataset.ytctrl !== mark) tile.dataset.ytctrl = mark;
     }
+  }
+
+  // ---- Home page ----
+
+  function decodeXml(text) {
+    return text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&apos;|&#39;/g, "'").replace(/&amp;/g, '&');
+  }
+
+  // Reads one channel's public feed. Shorts are left out.
+  async function fetchChannelVideos(channelId) {
+    const response = await fetch(`/feeds/videos.xml?channel_id=${channelId}`, { credentials: 'omit' });
+    if (!response.ok) return [];
+    const xml = await response.text();
+    const videos = [];
+    for (const entry of xml.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
+      const pick = (pattern) => (pattern.exec(entry) || [])[1] || '';
+      const id = pick(/<yt:videoId>([\w-]{11})<\/yt:videoId>/);
+      const link = pick(/<link rel="alternate" href="([^"]+)"/);
+      if (!id || link.includes('/shorts/')) continue;
+      videos.push({
+        id,
+        channelId,
+        title: decodeXml(pick(/<title>([\s\S]*?)<\/title>/)),
+        channel: decodeXml(pick(/<author>\s*<name>([\s\S]*?)<\/name>/)),
+        published: Date.parse(pick(/<published>([^<]+)<\/published>/)) || 0,
+      });
+      if (videos.length >= FEED_PER_CHANNEL) break;
+    }
+    return videos;
+  }
+
+  function readFeedCache() {
+    feed.cacheRead = true;
+    try {
+      const cached = JSON.parse(localStorage.getItem(FEED_CACHE_KEY)) || {};
+      for (const [channelId, entry] of Object.entries(cached)) {
+        if (entry && Array.isArray(entry.videos)) feed.channels.set(channelId, entry);
+      }
+    } catch (e) {
+      // No usable cache.
+    }
+  }
+
+  // Fetches the channels that are missing or old. Channels already loaded are kept.
+  async function loadFeed(channelIds) {
+    if (!feed.cacheRead) readFeedCache();
+    const now = Date.now();
+    const queue = channelIds.filter((id) => {
+      const entry = feed.channels.get(id);
+      return !entry || now - entry.at > FEED_MAX_AGE_MS;
+    });
+    if (feed.loading || !queue.length) return;
+    feed.loading = true;
+    const loaded = [];
+    const worker = async () => {
+      while (queue.length) {
+        const channelId = queue.shift();
+        let videos = [];
+        try {
+          videos = await fetchChannelVideos(channelId);
+        } catch (e) {
+          // One channel failing must not empty the page.
+        }
+        loaded.push([channelId, { at: now, videos }]);
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    for (const [channelId, entry] of loaded) feed.channels.set(channelId, entry);
+    try {
+      localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(Object.fromEntries(feed.channels)));
+    } catch (e) {
+      // The cache is optional.
+    }
+    feed.loading = false;
+    scheduleScan();
+  }
+
+  function rowVideos(row) {
+    const videos = [];
+    for (const channelId of row.channelIds) {
+      const entry = feed.channels.get(channelId);
+      if (entry) videos.push(...entry.videos);
+    }
+    return videos.sort((a, b) => b.published - a.published).slice(0, FEED_PER_ROW);
+  }
+
+  function homeCard(video) {
+    const card = document.createElement('a');
+    card.className = 'ytctrl-card';
+    card.href = `/watch?v=${video.id}`;
+    const image = document.createElement('img');
+    image.loading = 'lazy';
+    image.alt = '';
+    image.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
+    const title = document.createElement('span');
+    title.className = 'ytctrl-card-title';
+    title.textContent = video.title;
+    const meta = document.createElement('span');
+    meta.className = 'ytctrl-card-meta';
+    const date = video.published ? new Date(video.published).toLocaleDateString() : '';
+    meta.textContent = [video.channel, date].filter(Boolean).join(' · ');
+    card.append(image, title, meta);
+    return card;
+  }
+
+  function scrollButton(strip, direction) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = `ytctrl-scroll ytctrl-scroll-${direction < 0 ? 'prev' : 'next'}`;
+    el.textContent = direction < 0 ? '‹' : '›';
+    el.addEventListener('click', () => {
+      strip.scrollBy({ left: direction * strip.clientWidth * 0.9, behavior: 'smooth' });
+    });
+    return el;
+  }
+
+  // One horizontal row of videos for a topic.
+  function homeRow(row, videos) {
+    const section = document.createElement('section');
+    section.className = 'ytctrl-row';
+    section.dataset.row = row.id;
+    const heading = document.createElement('h2');
+    heading.textContent = row.title;
+    const strip = document.createElement('div');
+    strip.className = 'ytctrl-strip';
+    strip.append(...videos.map(homeCard));
+    const wrap = document.createElement('div');
+    wrap.className = 'ytctrl-strip-wrap';
+    wrap.append(scrollButton(strip, -1), strip, scrollButton(strip, 1));
+    section.append(heading, wrap);
+    return section;
+  }
+
+  function renderHome() {
+    const old = document.getElementById(HOME_ID);
+    const host = state.enabled && location.pathname === '/'
+      ? document.querySelector('ytd-browse[page-subtype="home"], ytm-browse') : null;
+    if (!host) {
+      if (old) old.remove();
+      return;
+    }
+    loadFeed(state.rows.flatMap((row) => row.channelIds));
+    const rows = state.rows.map((row) => ({ row, videos: rowVideos(row) }))
+      .filter((item) => item.videos.length);
+    const version = `${feed.loading}|${rows.map((item) => (
+      `${item.row.id}:${item.videos.length}:${item.videos[0].id}`)).join('|')}`;
+    if (old && old.parentElement === host && old.dataset.version === version) return;
+    if (old) old.remove();
+
+    const home = document.createElement('div');
+    home.id = HOME_ID;
+    home.dataset.version = version;
+    for (const item of rows) {
+      for (const video of item.videos) state.videos.set(video.id, { id: video.channelId, handle: '' });
+      home.append(homeRow(item.row, item.videos));
+    }
+    if (!rows.length && !feed.loading) {
+      const message = document.createElement('p');
+      message.textContent = t('homeHidden');
+      home.append(message);
+    }
+    host.prepend(home);
   }
 
   // ---- Watch page ----
@@ -306,6 +484,7 @@
       document.documentElement.dataset.ytctrlPage = page;
     }
     if (state.enabled) scanTiles();
+    renderHome();
     checkPage();
   }
 
