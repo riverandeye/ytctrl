@@ -4,7 +4,7 @@
 // topics.json groups allowed channels by handle. Topics only shape the home page.
 
 // Reads both files under baseUrl. Throws when anything looks wrong.
-// Returns { channels: [{ handle, id, name }], topics: [{ id, title, channels: [channel ID] }] }.
+// Returns { channels: [{ handle, id, name, lang }], topics: [{ id, title, channels: [channel ID] }] }.
 // eslint-disable-next-line no-unused-vars
 async function ytctrlReadLists(baseUrl) {
   const idPattern = /^UC[\w-]{22}$/;
@@ -23,7 +23,7 @@ async function ytctrlReadLists(baseUrl) {
 
   const channels = allowlist.channels
     .filter((c) => c && typeof c.handle === 'string' && typeof c.id === 'string' && idPattern.test(c.id))
-    .map((c) => ({ handle: c.handle, id: c.id, name: String(c.name || '') }));
+    .map((c) => ({ handle: c.handle, id: c.id, name: String(c.name || ''), lang: typeof c.lang === 'string' ? c.lang : 'en' }));
   const idByHandle = new Map(channels.map((c) => [c.handle.toLowerCase(), c.id]));
 
   const topics = [];

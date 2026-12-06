@@ -13,7 +13,7 @@ const out = join(root, 'dist', 'ytctrl.user.js');
 const rawBase = 'https://raw.githubusercontent.com/riverandeye/ytctrl/main/';
 
 const manifest = readJson('manifest.json');
-const channels = readJson('lists/allowlist.json').channels.map(({ handle, id, name }) => ({ handle, id, name }));
+const channels = readJson('lists/allowlist.json').channels.map(({ handle, id, name, lang = 'en' }) => ({ handle, id, name, lang }));
 const idByHandle = new Map(channels.map((channel) => [channel.handle.toLowerCase(), channel.id]));
 // Same shape as ytctrlReadLists in src/lists.js returns.
 const bundled = {

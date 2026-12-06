@@ -24,7 +24,7 @@ You need Node.js 22 or later.
    node scripts/add-channel.mjs @freecodecamp --topic programming --note "Full-length programming courses"
    ```
 
-   The helper looks up the channel ID and name on youtube.com and inserts the entry in sorted order. `--topic` and `--note` are optional, and `--topic` can be given more than once.
+   The helper looks up the channel ID and name on youtube.com and inserts the entry in sorted order. `--topic`, `--lang` and `--note` are optional, and `--topic` can be given more than once.
 
 3. Check the lists.
 
@@ -54,6 +54,7 @@ One pull request can add several channels.
 | `handle` | yes | The handle from the channel URL, with `@`. |
 | `id` | yes | The channel ID. It starts with `UC` and has 24 characters. |
 | `name` | yes | The channel name as YouTube shows it. |
+| `lang` | no | The language the channel speaks, as a code like `ko` or `es`. Leave it out for English. Home rows show channels in English and in the browser's language. |
 | `note` | no | One short line about what the channel teaches. |
 
 To find the channel ID by hand, open the channel page, click **more** in the description, then **Share channel**, then **Copy channel ID**.

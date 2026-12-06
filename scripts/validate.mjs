@@ -60,7 +60,7 @@ function checkAllowlist(data) {
   data.channels.forEach((channel, i) => {
     const where = `channels[${i}]`;
     if (channel === null || typeof channel !== 'object') return fail(file, `${where}: must be an object`);
-    onlyKeys(file, where, channel, ['handle', 'id', 'name', 'note']);
+    onlyKeys(file, where, channel, ['handle', 'id', 'name', 'lang', 'note']);
     if (typeof channel.handle !== 'string' || !HANDLE_RE.test(channel.handle)) {
       return fail(file, `${where}: "handle" must look like "@name"`);
     }
@@ -69,6 +69,9 @@ function checkAllowlist(data) {
       fail(file, `${label}: "id" must be the channel ID, "UC" followed by 22 characters`);
     }
     if (!isText(channel.name)) fail(file, `${label}: "name" is required`);
+    if ('lang' in channel && (typeof channel.lang !== 'string' || !/^[a-z]{2,3}$/.test(channel.lang) || channel.lang === 'en')) {
+      fail(file, `${label}: "lang" must be a language code like "ko". Leave it out for English`);
+    }
     if ('note' in channel && !isText(channel.note)) fail(file, `${label}: "note" must be non-empty text`);
     const key = handleKey(channel.handle);
     if (handles.has(key)) fail(file, `${label}: duplicate handle, also at channels[${handles.get(key)}]`);

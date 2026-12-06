@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Adds a channel to the allowlist, and to topics when asked.
 // It looks up the channel ID and name on youtube.com.
-// Usage: node scripts/add-channel.mjs <@handle or channel URL> [--topic <id>]... [--note "text"]
+// Usage: node scripts/add-channel.mjs <@handle or channel URL> [--topic <id>]... [--lang <code>] [--note "text"]
 import { writeFileSync } from 'node:fs';
 import {
   ALLOWLIST_FILE, ID_RE, TOPICS_FILE, compareChannels, compareHandles, formatJson, handleKey, readJson,
@@ -10,14 +10,16 @@ import {
 const args = process.argv.slice(2);
 const topicIds = [];
 let note = '';
+let lang = '';
 let target = '';
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--topic') topicIds.push(args[++i]);
+  else if (args[i] === '--lang') lang = (args[++i] || '').trim();
   else if (args[i] === '--note') note = (args[++i] || '').trim();
   else if (!target) target = args[i];
 }
 if (!target) {
-  console.error('Usage: node scripts/add-channel.mjs <@handle or channel URL> [--topic <id>]... [--note "text"]');
+  console.error('Usage: node scripts/add-channel.mjs <@handle or channel URL> [--topic <id>]... [--lang <code>] [--note "text"]');
   process.exit(1);
 }
 
@@ -61,6 +63,7 @@ if (!id || !vanity || !title) {
 }
 
 const entry = { handle: `@${decodeURIComponent(vanity)}`, id, name: decodeEntities(title).trim() };
+if (lang && lang !== 'en') entry.lang = lang;
 if (note) entry.note = note;
 
 const existing = allowlist.channels.find((c) => c.id === entry.id || handleKey(c.handle) === handleKey(entry.handle));

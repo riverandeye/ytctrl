@@ -39,6 +39,7 @@
   const state = {
     enabled: false,
     ids: new Set(),
+    langById: new Map(),
     handles: new Set(),
     names: new Set(),
     // True when a personal entry has a handle but no channel ID.
@@ -100,6 +101,7 @@
       if (channel.name) state.names.add(normName(channel.name));
     };
     ((lists && lists.channels) || []).forEach(add);
+    state.langById = new Map(((lists && lists.channels) || []).map((channel) => [channel.id, channel.lang]));
     settings.personal.forEach(add);
     state.handleOnly = settings.personal.some((channel) => channel.handle && !channel.id);
 
@@ -259,16 +261,27 @@
     scheduleScan();
   }
 
+  // Rows show channels in English or in the browser's language. Channels the user added have no
+  // language and always count. A row with none of those keeps all of its channels.
+  function rowPool(row) {
+    const pool = row.channelIds.filter((channelId) => {
+      const lang = state.langById.get(channelId);
+      return !lang || lang === 'en' || lang === platform.language;
+    });
+    return pool.length ? pool : row.channelIds;
+  }
+
   // Picks the channels a row reads today. The pick is stable for a day so the cache is reused.
   function rowChannels(row) {
-    if (row.channelIds.length <= ROW_CHANNELS) return row.channelIds;
+    const pool = rowPool(row);
+    if (pool.length <= ROW_CHANNELS) return pool;
     const seed = `${row.id}:${new Date().toDateString()}:`;
     const rank = (channelId) => {
       let hash = 0;
       for (const char of seed + channelId) hash = (hash * 31 + char.charCodeAt(0)) | 0;
       return hash;
     };
-    return [...row.channelIds].sort((x, y) => rank(x) - rank(y)).slice(0, ROW_CHANNELS);
+    return [...pool].sort((x, y) => rank(x) - rank(y)).slice(0, ROW_CHANNELS);
   }
 
   // Returns null while some of the row's channels are not loaded yet.
