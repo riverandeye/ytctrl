@@ -13,6 +13,7 @@
     'ytd-compact-radio-renderer',
     'ytd-compact-playlist-renderer',
     'ytd-channel-renderer',
+    'ytd-grid-channel-renderer',
     'ytd-playlist-video-renderer',
     'yt-lockup-view-model',
     // Mobile site.
@@ -357,10 +358,15 @@
     rowObserver.observe(section);
   }
 
+  // The home page and the subscriptions page both show the topic rows.
+  function isFeedPage() {
+    return location.pathname === '/' || location.pathname === '/feed/subscriptions';
+  }
+
   function renderHome() {
     let home = document.getElementById(HOME_ID);
-    const host = state.enabled && location.pathname === '/'
-      ? document.querySelector('ytd-browse[page-subtype="home"], ytm-browse') : null;
+    const host = state.enabled && isFeedPage()
+      ? document.querySelector(`ytd-browse[page-subtype="${location.pathname === '/' ? 'home' : 'subscriptions'}"], ytm-browse`) : null;
     if (!host) {
       if (home) home.remove();
       return;
@@ -565,7 +571,7 @@
       lastUrl = location.href;
       navigatedAt = Date.now();
     }
-    const page = location.pathname === '/' ? 'home' : 'other';
+    const page = isFeedPage() ? 'home' : 'other';
     if (document.documentElement.dataset.ytctrlPage !== page) {
       document.documentElement.dataset.ytctrlPage = page;
     }
